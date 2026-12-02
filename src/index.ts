@@ -28,8 +28,18 @@ export {
   unwaived,
   isCalendarDate,
 } from "./waivers.js";
+export { diffFindings, diffReports, failingNew } from "./diff.js";
+export type {
+  DiffChange,
+  DiffField,
+  DiffEntry,
+  DiffSummary,
+  FindingsDiff,
+  ReportDiff,
+} from "./diff.js";
 export { writeWordReport } from "./word.js";
 export { MCP_TOOLS, handleMcpRequest, runMcpServer } from "./mcp.js";
+export const VERSION = "1.8.0";
 export const sha256 = (text: string) =>
   createHash("sha256").update(text).digest("hex");
 export function scanSbom(
@@ -51,7 +61,7 @@ export function scanSbom(
       : undefined;
   const report: Report = {
     schemaVersion: "1.3",
-    tool: { name: "SecuLens", version: "1.7.0" },
+    tool: { name: "SecuLens", version: VERSION },
     createdAt: options.createdAt || new Date().toISOString(),
     customer: options.customer || "Customer",
     target: options.target || "SBOM",

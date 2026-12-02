@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0
+
+- Add `seculens diff <baseline> <current>`: compares the findings of two reports and labels each one `new`, `resolved`, `changed` or `unchanged`, listing which of status, severity, priority and waiver changed. Findings are paired by category, rule ID, subject and file.
+- A baseline waiver that is still active on the current report's date is carried to the matching current finding as `carriedWaiver`.
+- `--fail-on-new` exits 1 for new affected vulnerabilities, denied licenses or security candidates; `-o` writes the diff to a file.
+- Add `schemas/diff-1.0.schema.json` and `seculens validate --kind diff`. MCP adds the `seculens_diff` tool.
+- A shared fixture (`diff.json`) checks diff results field for field in all three implementations.
+
 ## 1.7.0
 
 - Add waivers: `--waivers <file>` reads an approved, expiring list of findings to accept (`schemas/waivers-1.0.schema.json`). A waiver matches a rule ID or alias, optionally limited to one subject, and requires a justification, an approver and an expiry date.

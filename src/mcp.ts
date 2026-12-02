@@ -16,8 +16,11 @@ import {
   applyWaivers,
   validateWaivers,
   unwaived,
+  validateDocument,
+  diffReports,
+  VERSION,
 } from "./index.js";
-import type { Policy, OsvRecord } from "./types.js";
+import type { Policy, OsvRecord, Report } from "./types.js";
 
 export const MCP_TOOLS = [
   {
@@ -133,7 +136,32 @@ export const MCP_TOOLS = [
       required: ["sbomPath", "outputDir"],
     },
   },
+  {
+    name: "seculens_diff",
+    description:
+      "Compare the findings of a baseline report.json with a current report.json (new, resolved, changed, unchanged)",
+    inputSchema: {
+      type: "object",
+      properties: {
+        baselinePath: {
+          type: "string",
+          description: "Path to the earlier SecuLens report.json",
+        },
+        currentPath: {
+          type: "string",
+          description: "Path to the later SecuLens report.json",
+        },
+      },
+      required: ["baselinePath", "currentPath"],
+    },
+  },
 ];
+async function readReport(file: string): Promise<Report> {
+  const input = JSON.parse(await readFile(path.resolve(file), "utf8"));
+  if (!validateDocument(input, "report").valid)
+    throw new Error(`${file} is not a valid SecuLens report`);
+  return input as Report;
+}
 
 export async function handleMcpRequest(request: any): Promise<any> {
   const { id, method, params } = request;
@@ -145,7 +173,7 @@ export async function handleMcpRequest(request: any): Promise<any> {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "seculens", version: "1.7.0" },
+        serverInfo: { name: "seculens", version: "1.8.0" },
       },
     };
   }
@@ -304,6 +332,16 @@ export async function handleMcpRequest(request: any): Promise<any> {
             reportDocx: docxPath,
             findingsCount: report.findings.length,
           },
+          null,
+          2,
+        );
+      } else if (name === "seculens_diff") {
+        contentText = JSON.stringify(
+          diffReports(
+            await readReport(args.baselinePath),
+            await readReport(args.currentPath),
+            VERSION,
+          ),
           null,
           2,
         );

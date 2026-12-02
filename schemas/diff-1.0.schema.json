@@ -1,0 +1,476 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://seculens.dev/schemas/diff-1.0.schema.json",
+  "title": "SecuLens report diff 1.0",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "SecuLens"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "baseline": {
+      "$ref": "#/definitions/side"
+    },
+    "current": {
+      "$ref": "#/definitions/side"
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "new": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unchanged": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "new",
+        "resolved",
+        "changed",
+        "unchanged"
+      ],
+      "additionalProperties": false
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/entry"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "tool",
+    "baseline",
+    "current",
+    "summary",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "side": {
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "target": {
+          "type": "string"
+        },
+        "sbomSha256": {
+          "type": "string"
+        },
+        "toolVersion": {
+          "type": "string"
+        },
+        "schemaVersion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "createdAt",
+        "target",
+        "sbomSha256",
+        "toolVersion",
+        "schemaVersion"
+      ],
+      "additionalProperties": false
+    },
+    "entry": {
+      "type": "object",
+      "properties": {
+        "change": {
+          "enum": [
+            "new",
+            "resolved",
+            "changed",
+            "unchanged"
+          ]
+        },
+        "key": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string"
+            },
+            "ruleId": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "category",
+            "ruleId",
+            "subject"
+          ],
+          "additionalProperties": false
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "status",
+              "severity",
+              "priority",
+              "waiver"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "baseline": {
+          "$ref": "#/definitions/finding"
+        },
+        "current": {
+          "$ref": "#/definitions/finding"
+        },
+        "carriedWaiver": {
+          "$ref": "#/definitions/waiver",
+          "description": "Baseline waiver still active on the current report date, applied to a current finding that has none"
+        }
+      },
+      "required": [
+        "change",
+        "key",
+        "changes"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "change": {
+                "const": "new"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "current"
+            ],
+            "not": {
+              "required": [
+                "baseline"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "change": {
+                "const": "resolved"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "baseline"
+            ],
+            "not": {
+              "required": [
+                "current"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "change": {
+                "enum": [
+                  "changed",
+                  "unchanged"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "baseline",
+              "current"
+            ]
+          }
+        }
+      ]
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "enum": [
+            "vulnerability",
+            "license",
+            "security",
+            "quality",
+            "coverage"
+          ]
+        },
+        "ruleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "affected",
+            "review",
+            "denied",
+            "unassessed"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "recommendation": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/definitions/severity"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "file": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "priority": {
+          "$ref": "#/definitions/priority"
+        },
+        "waiver": {
+          "$ref": "#/definitions/waiver"
+        }
+      },
+      "required": [
+        "category",
+        "ruleId",
+        "subject",
+        "status",
+        "summary",
+        "evidence",
+        "recommendation"
+      ],
+      "additionalProperties": false
+    },
+    "severity": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "none",
+            "unknown"
+          ]
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/severitySource"
+          }
+        }
+      },
+      "required": [
+        "level",
+        "sources"
+      ],
+      "additionalProperties": false
+    },
+    "severitySource": {
+      "type": "object",
+      "properties": {
+        "recordId": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "none",
+            "unknown"
+          ]
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "recordId",
+        "field",
+        "type",
+        "value",
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "priority": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "enum": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ]
+        },
+        "baseline": {
+          "enum": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ]
+        },
+        "factors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/priorityFactor"
+          }
+        }
+      },
+      "required": [
+        "level",
+        "baseline",
+        "factors"
+      ],
+      "additionalProperties": false
+    },
+    "priorityFactor": {
+      "type": "object",
+      "properties": {
+        "factor": {
+          "enum": [
+            "exposure",
+            "reachability",
+            "criticality"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect": {
+          "enum": [
+            -1,
+            0,
+            1
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "factor",
+        "value",
+        "effect",
+        "source",
+        "justification"
+      ],
+      "additionalProperties": false
+    },
+    "waiver": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^waivers\\[[0-9]+\\]$"
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expires": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "source",
+        "justification",
+        "approvedBy",
+        "expires"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

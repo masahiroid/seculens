@@ -30,28 +30,71 @@ import {
   applyWaivers,
   validateWaivers,
   unwaived,
+  diffReports,
+  failingNew,
+  VERSION,
 } from "./index.js";
+import type { Report } from "./types.js";
 import type { Policy } from "./types.js";
 const WAIVER_LIMITATION =
   "Waivers record customer-approved decisions that SecuLens does not verify; waived findings remain in the report and are excluded only from exit codes.";
 const cli = new Command()
   .name("seculens")
   .description("SBOM assessment and evidence-based customer reports")
-  .version("1.7.0");
+  .version("1.8.0");
 cli
   .command("validate")
   .description("Validate SBOM or report JSON offline against bundled schemas")
   .argument("<file>")
-  .option("--kind <kind>", "sbom, report or waivers", "sbom")
+  .option("--kind <kind>", "sbom, report, waivers or diff", "sbom")
   .action(async (file, opts) => {
-    if (!["sbom", "report", "waivers"].includes(opts.kind))
-      throw new Error("Kind must be sbom, report or waivers");
+    if (!["sbom", "report", "waivers", "diff"].includes(opts.kind))
+      throw new Error("Kind must be sbom, report, waivers or diff");
     const result = validateDocument(
       JSON.parse(await readFile(file, "utf8")),
       opts.kind,
     );
     console.log(JSON.stringify(result, null, 2));
     if (!result.valid) process.exitCode = 2;
+  });
+async function readReport(file: string): Promise<Report> {
+  const input = JSON.parse(await readFile(file, "utf8"));
+  const result = validateDocument(input, "report");
+  if (!result.valid)
+    throw new Error(
+      `${file} is not a valid SecuLens report: ${result.errors.map((e) => `${e.path || "/"} ${e.message}`).join("; ")}`,
+    );
+  return input as Report;
+}
+cli
+  .command("diff")
+  .description(
+    "Compare the findings of a baseline report.json with a current report.json",
+  )
+  .argument("<baseline>")
+  .argument("<current>")
+  .option("-o, --output <file>", "Write the diff JSON to a file")
+  .option(
+    "--fail-on-new",
+    "Exit 1 for new affected vulnerabilities, denied licenses or security candidates",
+  )
+  .action(async (baselineFile, currentFile, opts) => {
+    const diff = diffReports(
+      await readReport(baselineFile),
+      await readReport(currentFile),
+      VERSION,
+    );
+    const text = JSON.stringify(diff, null, 2) + "\n";
+    if (opts.output) {
+      await writeFile(opts.output, text, { mode: 0o600 });
+      const { summary: s } = diff;
+      console.log(
+        uiLanguage === "ja"
+          ? `新規 ${s.new}件、解消 ${s.resolved}件、変更 ${s.changed}件、変更なし ${s.unchanged}件。差分: ${opts.output}`
+          : `${s.new} new; ${s.resolved} resolved; ${s.changed} changed; ${s.unchanged} unchanged. Diff: ${opts.output}`,
+      );
+    } else process.stdout.write(text);
+    if (opts.failOnNew && failingNew(diff).length) process.exitCode = 1;
   });
 cli
   .command("mcp")

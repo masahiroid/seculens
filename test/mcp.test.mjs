@@ -39,6 +39,7 @@ test("MCP tools/list returns available SecuLens tools", async () => {
   assert.ok(toolNames.includes("seculens_analyze"));
   assert.ok(toolNames.includes("seculens_check_license"));
   assert.ok(toolNames.includes("seculens_generate_report"));
+  assert.ok(toolNames.includes("seculens_diff"));
 });
 
 test("MCP tools/call seculens_check_license evaluates license", async () => {

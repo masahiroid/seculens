@@ -35,7 +35,7 @@ function validator(name: string): ValidateFunction {
 }
 export function validateDocument(
   input: unknown,
-  kind: "sbom" | "report" | "waivers" = "sbom",
+  kind: "sbom" | "report" | "waivers" | "diff" = "sbom",
 ): ValidationResult {
   let schema: string;
   if (kind === "report") {
@@ -46,8 +46,9 @@ export function validateDocument(
         ? `report-${version}.schema.json`
         : "report-1.3.schema.json";
   } else if (kind === "waivers") schema = "waivers-1.0.schema.json";
+  else if (kind === "diff") schema = "diff-1.0.schema.json";
   else if (kind !== "sbom")
-    throw new Error("Kind must be sbom, report or waivers");
+    throw new Error("Kind must be sbom, report, waivers or diff");
   else {
     const d = input as Record<string, unknown> | null;
     if (

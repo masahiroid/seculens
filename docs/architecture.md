@@ -36,3 +36,7 @@ Lockfile integrity (`package-lock.json`, `composer.lock`) runs on every scan wit
 ## Waivers
 
 `--waivers` reads a file that follows `schemas/waivers-1.0.schema.json`. Waivers are applied after every other check, by a pure function evaluated on the report date (UTC), so the shared `waivers.json` fixture tests matching, expiry and the `WAIVER-EXPIRED` and `WAIVER-UNMATCHED` findings offline in all three implementations. A waived finding keeps its status; only exit codes ignore it.
+
+## Baseline diffs
+
+`seculens diff` reads two reports that pass report schema validation and compares their findings with a pure function, so the shared `diff.json` fixture checks pairing, change detection and waiver carry-over offline in all three implementations. Carried waivers are evaluated on the current report's date (UTC); the diff itself has no timestamp, so the same two reports always produce the same output. The output follows `schemas/diff-1.0.schema.json`.

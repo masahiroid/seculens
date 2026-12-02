@@ -1,0 +1,1247 @@
+{
+  "cases": [
+    {
+      "name": "empty reports",
+      "date": "2026-12-01",
+      "baseline": [],
+      "current": [],
+      "expected": {
+        "summary": {
+          "new": 0,
+          "resolved": 0,
+          "changed": 0,
+          "unchanged": 0
+        },
+        "entries": []
+      }
+    },
+    {
+      "name": "new, resolved and unchanged",
+      "date": "2026-12-01",
+      "baseline": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": []
+        },
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-2",
+          "subject": "pkg:npm/b@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/b@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "current": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": []
+        },
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-3",
+          "subject": "pkg:npm/c@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/c@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "expected": {
+        "summary": {
+          "new": 1,
+          "resolved": 1,
+          "changed": 0,
+          "unchanged": 1
+        },
+        "entries": [
+          {
+            "change": "unchanged",
+            "key": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0"
+            },
+            "changes": [],
+            "baseline": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": []
+            },
+            "current": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": []
+            }
+          },
+          {
+            "change": "new",
+            "key": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-3",
+              "subject": "pkg:npm/c@1.0.0"
+            },
+            "changes": [],
+            "current": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-3",
+              "subject": "pkg:npm/c@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/c@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": []
+            }
+          },
+          {
+            "change": "resolved",
+            "key": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-2",
+              "subject": "pkg:npm/b@1.0.0"
+            },
+            "changes": [],
+            "baseline": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-2",
+              "subject": "pkg:npm/b@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/b@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "evidence and summary differences are unchanged",
+      "date": "2026-12-01",
+      "baseline": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "current": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Other",
+          "evidence": "other",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "expected": {
+        "summary": {
+          "new": 0,
+          "resolved": 0,
+          "changed": 0,
+          "unchanged": 1
+        },
+        "entries": [
+          {
+            "change": "unchanged",
+            "key": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0"
+            },
+            "changes": [],
+            "baseline": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": []
+            },
+            "current": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Other",
+              "evidence": "other",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "status, severity and priority changes",
+      "date": "2026-12-01",
+      "baseline": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": [],
+          "priority": {
+            "level": "P2",
+            "baseline": "P2",
+            "factors": []
+          }
+        }
+      ],
+      "current": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "review",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "critical",
+            "score": 9.8,
+            "sources": []
+          },
+          "aliases": [],
+          "references": [],
+          "priority": {
+            "level": "P1",
+            "baseline": "P1",
+            "factors": []
+          }
+        }
+      ],
+      "expected": {
+        "summary": {
+          "new": 0,
+          "resolved": 0,
+          "changed": 1,
+          "unchanged": 0
+        },
+        "entries": [
+          {
+            "change": "changed",
+            "key": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0"
+            },
+            "changes": [
+              "status",
+              "severity",
+              "priority"
+            ],
+            "baseline": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": [],
+              "priority": {
+                "level": "P2",
+                "baseline": "P2",
+                "factors": []
+              }
+            },
+            "current": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "review",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "critical",
+                "score": 9.8,
+                "sources": []
+              },
+              "aliases": [],
+              "references": [],
+              "priority": {
+                "level": "P1",
+                "baseline": "P1",
+                "factors": []
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "priority added",
+      "date": "2026-12-01",
+      "baseline": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "current": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": [],
+          "priority": {
+            "level": "P3",
+            "baseline": "P2",
+            "factors": []
+          }
+        }
+      ],
+      "expected": {
+        "summary": {
+          "new": 0,
+          "resolved": 0,
+          "changed": 1,
+          "unchanged": 0
+        },
+        "entries": [
+          {
+            "change": "changed",
+            "key": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0"
+            },
+            "changes": [
+              "priority"
+            ],
+            "baseline": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": []
+            },
+            "current": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": [],
+              "priority": {
+                "level": "P3",
+                "baseline": "P2",
+                "factors": []
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate keys pair in order",
+      "date": "2026-12-01",
+      "baseline": [
+        {
+          "category": "security",
+          "ruleId": "JS-EVAL",
+          "subject": "src/app.js",
+          "status": "review",
+          "summary": "Dynamic code execution",
+          "evidence": "eval(input)",
+          "recommendation": "Avoid eval.",
+          "file": "src/app.js",
+          "line": 3
+        },
+        {
+          "category": "security",
+          "ruleId": "JS-EVAL",
+          "subject": "src/app.js",
+          "status": "review",
+          "summary": "Dynamic code execution",
+          "evidence": "eval(input)",
+          "recommendation": "Avoid eval.",
+          "file": "src/app.js",
+          "line": 9
+        }
+      ],
+      "current": [
+        {
+          "category": "security",
+          "ruleId": "JS-EVAL",
+          "subject": "src/app.js",
+          "status": "review",
+          "summary": "Dynamic code execution",
+          "evidence": "eval(input)",
+          "recommendation": "Avoid eval.",
+          "file": "src/app.js",
+          "line": 4
+        },
+        {
+          "category": "security",
+          "ruleId": "JS-EVAL",
+          "subject": "src/app.js",
+          "status": "review",
+          "summary": "Dynamic code execution",
+          "evidence": "eval(input)",
+          "recommendation": "Avoid eval.",
+          "file": "src/app.js",
+          "line": 10
+        },
+        {
+          "category": "security",
+          "ruleId": "JS-EVAL",
+          "subject": "src/app.js",
+          "status": "review",
+          "summary": "Dynamic code execution",
+          "evidence": "eval(input)",
+          "recommendation": "Avoid eval.",
+          "file": "src/app.js",
+          "line": 20
+        }
+      ],
+      "expected": {
+        "summary": {
+          "new": 1,
+          "resolved": 0,
+          "changed": 0,
+          "unchanged": 2
+        },
+        "entries": [
+          {
+            "change": "unchanged",
+            "key": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "file": "src/app.js"
+            },
+            "changes": [],
+            "baseline": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "status": "review",
+              "summary": "Dynamic code execution",
+              "evidence": "eval(input)",
+              "recommendation": "Avoid eval.",
+              "file": "src/app.js",
+              "line": 3
+            },
+            "current": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "status": "review",
+              "summary": "Dynamic code execution",
+              "evidence": "eval(input)",
+              "recommendation": "Avoid eval.",
+              "file": "src/app.js",
+              "line": 4
+            }
+          },
+          {
+            "change": "unchanged",
+            "key": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "file": "src/app.js"
+            },
+            "changes": [],
+            "baseline": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "status": "review",
+              "summary": "Dynamic code execution",
+              "evidence": "eval(input)",
+              "recommendation": "Avoid eval.",
+              "file": "src/app.js",
+              "line": 9
+            },
+            "current": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "status": "review",
+              "summary": "Dynamic code execution",
+              "evidence": "eval(input)",
+              "recommendation": "Avoid eval.",
+              "file": "src/app.js",
+              "line": 10
+            }
+          },
+          {
+            "change": "new",
+            "key": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "file": "src/app.js"
+            },
+            "changes": [],
+            "current": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "status": "review",
+              "summary": "Dynamic code execution",
+              "evidence": "eval(input)",
+              "recommendation": "Avoid eval.",
+              "file": "src/app.js",
+              "line": 20
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "file is part of the key",
+      "date": "2026-12-01",
+      "baseline": [
+        {
+          "category": "security",
+          "ruleId": "JS-EVAL",
+          "subject": "src/app.js",
+          "status": "review",
+          "summary": "Dynamic code execution",
+          "evidence": "eval(input)",
+          "recommendation": "Avoid eval.",
+          "file": "src/app.js",
+          "line": 3
+        }
+      ],
+      "current": [
+        {
+          "category": "security",
+          "ruleId": "JS-EVAL",
+          "subject": "src/app.js",
+          "status": "review",
+          "summary": "Dynamic code execution",
+          "evidence": "eval(input)",
+          "recommendation": "Avoid eval.",
+          "file": "src/other.js",
+          "line": 3
+        }
+      ],
+      "expected": {
+        "summary": {
+          "new": 1,
+          "resolved": 1,
+          "changed": 0,
+          "unchanged": 0
+        },
+        "entries": [
+          {
+            "change": "new",
+            "key": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "file": "src/other.js"
+            },
+            "changes": [],
+            "current": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "status": "review",
+              "summary": "Dynamic code execution",
+              "evidence": "eval(input)",
+              "recommendation": "Avoid eval.",
+              "file": "src/other.js",
+              "line": 3
+            }
+          },
+          {
+            "change": "resolved",
+            "key": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "file": "src/app.js"
+            },
+            "changes": [],
+            "baseline": {
+              "category": "security",
+              "ruleId": "JS-EVAL",
+              "subject": "src/app.js",
+              "status": "review",
+              "summary": "Dynamic code execution",
+              "evidence": "eval(input)",
+              "recommendation": "Avoid eval.",
+              "file": "src/app.js",
+              "line": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "active baseline waiver is carried",
+      "date": "2026-12-01",
+      "baseline": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": [],
+          "waiver": {
+            "source": "waivers[0]",
+            "justification": "Not shipped",
+            "approvedBy": "Security team",
+            "expires": "2026-12-01"
+          }
+        }
+      ],
+      "current": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "expected": {
+        "summary": {
+          "new": 0,
+          "resolved": 0,
+          "changed": 0,
+          "unchanged": 1
+        },
+        "entries": [
+          {
+            "change": "unchanged",
+            "key": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0"
+            },
+            "changes": [],
+            "baseline": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": [],
+              "waiver": {
+                "source": "waivers[0]",
+                "justification": "Not shipped",
+                "approvedBy": "Security team",
+                "expires": "2026-12-01"
+              }
+            },
+            "current": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": []
+            },
+            "carriedWaiver": {
+              "source": "waivers[0]",
+              "justification": "Not shipped",
+              "approvedBy": "Security team",
+              "expires": "2026-12-01"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "expired baseline waiver is not carried",
+      "date": "2026-12-01",
+      "baseline": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": [],
+          "waiver": {
+            "source": "waivers[0]",
+            "justification": "Not shipped",
+            "approvedBy": "Security team",
+            "expires": "2026-11-30"
+          }
+        }
+      ],
+      "current": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "expected": {
+        "summary": {
+          "new": 0,
+          "resolved": 0,
+          "changed": 1,
+          "unchanged": 0
+        },
+        "entries": [
+          {
+            "change": "changed",
+            "key": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0"
+            },
+            "changes": [
+              "waiver"
+            ],
+            "baseline": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": [],
+              "waiver": {
+                "source": "waivers[0]",
+                "justification": "Not shipped",
+                "approvedBy": "Security team",
+                "expires": "2026-11-30"
+              }
+            },
+            "current": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "current waiver wins over baseline waiver",
+      "date": "2026-12-01",
+      "baseline": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": [],
+          "waiver": {
+            "source": "waivers[0]",
+            "justification": "Not shipped",
+            "approvedBy": "Security team",
+            "expires": "2027-01-01"
+          }
+        }
+      ],
+      "current": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": [],
+          "waiver": {
+            "source": "waivers[0]",
+            "justification": "Not shipped",
+            "approvedBy": "CISO",
+            "expires": "2027-06-30"
+          }
+        }
+      ],
+      "expected": {
+        "summary": {
+          "new": 0,
+          "resolved": 0,
+          "changed": 1,
+          "unchanged": 0
+        },
+        "entries": [
+          {
+            "change": "changed",
+            "key": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0"
+            },
+            "changes": [
+              "waiver"
+            ],
+            "baseline": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": [],
+              "waiver": {
+                "source": "waivers[0]",
+                "justification": "Not shipped",
+                "approvedBy": "Security team",
+                "expires": "2027-01-01"
+              }
+            },
+            "current": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": [],
+              "waiver": {
+                "source": "waivers[0]",
+                "justification": "Not shipped",
+                "approvedBy": "CISO",
+                "expires": "2027-06-30"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "waiver added in current",
+      "date": "2026-12-01",
+      "baseline": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "current": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": [],
+          "waiver": {
+            "source": "waivers[0]",
+            "justification": "Not shipped",
+            "approvedBy": "Security team",
+            "expires": "2027-01-01"
+          }
+        }
+      ],
+      "expected": {
+        "summary": {
+          "new": 0,
+          "resolved": 0,
+          "changed": 1,
+          "unchanged": 0
+        },
+        "entries": [
+          {
+            "change": "changed",
+            "key": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0"
+            },
+            "changes": [
+              "waiver"
+            ],
+            "baseline": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": []
+            },
+            "current": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": [],
+              "waiver": {
+                "source": "waivers[0]",
+                "justification": "Not shipped",
+                "approvedBy": "Security team",
+                "expires": "2027-01-01"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "resolved finding keeps its waiver",
+      "date": "2026-12-01",
+      "baseline": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/a@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "pkg:npm/a@1.0.0; matched",
+          "recommendation": "Upgrade.",
+          "severity": {
+            "level": "high",
+            "score": 7.5,
+            "sources": []
+          },
+          "aliases": [],
+          "references": [],
+          "waiver": {
+            "source": "waivers[0]",
+            "justification": "Not shipped",
+            "approvedBy": "Security team",
+            "expires": "2027-01-01"
+          }
+        }
+      ],
+      "current": [],
+      "expected": {
+        "summary": {
+          "new": 0,
+          "resolved": 1,
+          "changed": 0,
+          "unchanged": 0
+        },
+        "entries": [
+          {
+            "change": "resolved",
+            "key": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0"
+            },
+            "changes": [],
+            "baseline": {
+              "category": "vulnerability",
+              "ruleId": "GHSA-1",
+              "subject": "pkg:npm/a@1.0.0",
+              "status": "affected",
+              "summary": "Prototype pollution",
+              "evidence": "pkg:npm/a@1.0.0; matched",
+              "recommendation": "Upgrade.",
+              "severity": {
+                "level": "high",
+                "score": 7.5,
+                "sources": []
+              },
+              "aliases": [],
+              "references": [],
+              "waiver": {
+                "source": "waivers[0]",
+                "justification": "Not shipped",
+                "approvedBy": "Security team",
+                "expires": "2027-01-01"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

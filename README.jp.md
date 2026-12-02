@@ -152,6 +152,20 @@ seculens scan sbom.json --db osv.json --waivers waivers.json --fail-on-findings
 - 期限切れの適用除外は適用されず、確認用の`WAIVER-EXPIRED`を追加します。どの指摘にも一致しない場合は`WAIVER-UNMATCHED`を追加します。
 - `seculens validate waivers.json --kind waivers`で`schemas/waivers-1.0.schema.json`に照らして検証できます。MCPの`seculens_scan`も同じ内容を`waivers`として受け付けます。
 
+## ベースライン差分
+
+2つの`report.json`（例: 前月のレポートと今回のレポート）を比較します。
+
+```sh
+seculens diff baseline/report.json reports/report.json -o diff.json --fail-on-new
+```
+
+- 指摘はカテゴリ、ルールID、対象、ファイルの組で対応付けます。行番号、概要、根拠の違いは無視します。同じ組が複数ある場合はレポート内の順に対応付けます。
+- 各項目は`new`（新規）、`resolved`（解消）、`changed`（変更）、`unchanged`（変更なし）のいずれかです。`changes`には`status`、`severity`（レベル）、`priority`（レベル）、`waiver`のうち異なるものが入ります。
+- 今回の指摘に適用除外がなく、ベースラインの適用除外が今回のレポート日付（UTC）でまだ有効な場合は、`carriedWaiver`として引き継ぎます。期限切れの適用除外は引き継がず、項目は`changed`になります。
+- `-o`を省略すると差分JSONを標準出力に出します。`--fail-on-new`は、適用除外のない新規指摘に影響のある脆弱性、拒否ライセンス、セキュリティ候補があれば終了コード`1`を返します。不正なレポートは終了コード`2`です。
+- 出力は`schemas/diff-1.0.schema.json`に従います（`seculens validate diff.json --kind diff`）。MCPの`seculens_diff`は`baselinePath`と`currentPath`を受け付けます。
+
 ## 対応入力と照合範囲
 
 - SPDX 2.2／2.3 JSONのパッケージ情報。
@@ -171,6 +185,7 @@ seculens scan sbom.json --db osv.json --waivers waivers.json --fail-on-findings
 seculens validate sbom.json                 # SPDX 2.2/2.3 または CycloneDX 1.4〜1.7 JSON
 seculens validate report.json --kind report # SecuLens レポートスキーマ 1.1〜1.3
 seculens validate waivers.json --kind waivers # SecuLens 適用除外ファイル 1.0
+seculens validate diff.json --kind diff       # SecuLens レポート差分 1.0
 ```
 
 同梱の公式スキーマ（`schemas/`、出典・ハッシュ・ライセンスはそのREADME参照）でオフライン検証します。出力はJSON `{valid, schema, errors[]}` です。終了コード `0` は妥当、`2` は不正・未対応バージョン・入力エラーです。構造と書式の検証のみで、SBOMの網羅性や検出結果の正しさは保証しません。
@@ -251,6 +266,7 @@ seculens mcp
 * `seculens_analyze`: ソースコードのAST解析・サプライチェーン検査
 * `seculens_check_license`: SPDXライセンス式のポリシー適合判定
 * `seculens_generate_report`: 顧客提出用Word/JSONレポートの生成
+* `seculens_diff`: 2つのレポートの指摘の差分
 
 ## 開発
 

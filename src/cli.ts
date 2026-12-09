@@ -30,6 +30,9 @@ import {
   applyWaivers,
   validateWaivers,
   unwaived,
+  applyNotes,
+  validateNotes,
+  validateTemplate,
   diffReports,
   failingNew,
   VERSION,
@@ -38,18 +41,30 @@ import type { Report } from "./types.js";
 import type { Policy } from "./types.js";
 const WAIVER_LIMITATION =
   "Waivers record customer-approved decisions that SecuLens does not verify; waived findings remain in the report and are excluded only from exit codes.";
+const NOTES_LIMITATION =
+  "Reviewer notes are supplied commentary that SecuLens does not verify.";
 const cli = new Command()
   .name("seculens")
   .description("SBOM assessment and evidence-based customer reports")
-  .version("1.8.0");
+  .version("1.9.0");
 cli
   .command("validate")
   .description("Validate SBOM or report JSON offline against bundled schemas")
   .argument("<file>")
-  .option("--kind <kind>", "sbom, report, waivers or diff", "sbom")
+  .option(
+    "--kind <kind>",
+    "sbom, report, waivers, diff, notes or template",
+    "sbom",
+  )
   .action(async (file, opts) => {
-    if (!["sbom", "report", "waivers", "diff"].includes(opts.kind))
-      throw new Error("Kind must be sbom, report, waivers or diff");
+    if (
+      !["sbom", "report", "waivers", "diff", "notes", "template"].includes(
+        opts.kind,
+      )
+    )
+      throw new Error(
+        "Kind must be sbom, report, waivers, diff, notes or template",
+      );
     const result = validateDocument(
       JSON.parse(await readFile(file, "utf8")),
       opts.kind,
@@ -156,6 +171,14 @@ cli
     "--waivers <file>",
     "Waiver JSON: waived findings stay in the report but do not set the exit code",
   )
+  .option(
+    "--notes <file>",
+    "Reviewer notes JSON: notes are attached to matching findings",
+  )
+  .option(
+    "--template <file>",
+    "Report template JSON: title, introduction, closing and layout defaults for the Word report",
+  )
   .option("--source <directory>", "Run JS/TS AST review rules")
   .option(
     "--cool-off <days>",
@@ -175,7 +198,22 @@ cli
     "--fail-on-findings",
     "Exit 1 for affected vulnerabilities, denied licenses or security candidates",
   )
-  .action(async (file, opts) => {
+  .action(async (file, opts, command: Command) => {
+    const template = opts.template
+      ? validateTemplate(JSON.parse(await readFile(opts.template, "utf8")))
+      : undefined;
+    // Explicit command-line options win over the template; the template wins over defaults.
+    const fromTemplate = (
+      option: string,
+      key: "style" | "language" | "issuer",
+    ) =>
+      template?.[key] !== undefined &&
+      command.getOptionValueSource(option) === "default"
+        ? template[key]
+        : opts[option];
+    opts.reportStyle = fromTemplate("reportStyle", "style");
+    opts.lang = fromTemplate("lang", "language");
+    opts.issuer = fromTemplate("issuer", "issuer");
     if (Boolean(opts.db) === Boolean(opts.fetchOsv))
       throw new Error("Specify exactly one of --db or --fetch-osv");
     const coolOffDays =
@@ -217,6 +255,9 @@ cli
     const waivers = opts.waivers
       ? validateWaivers(JSON.parse(await readFile(opts.waivers, "utf8")))
       : undefined;
+    const notes = opts.notes
+      ? validateNotes(JSON.parse(await readFile(opts.notes, "utf8")))
+      : undefined;
     const report = scanSbom(input, records, {
       customer: opts.customer,
       target: opts.target || path.basename(file),
@@ -256,6 +297,10 @@ cli
       );
       report.limitations.push(WAIVER_LIMITATION);
     }
+    if (notes) {
+      report.findings = applyNotes(report.findings, notes.notes);
+      report.limitations.push(NOTES_LIMITATION);
+    }
     await mkdir(opts.output, { recursive: true, mode: 0o700 });
     const temporary = await mkdtemp(path.join(opts.output, ".seculens-"));
     try {
@@ -274,7 +319,14 @@ cli
         report,
         path.join(temporary, "report.docx"),
         opts.lang,
-        { style: opts.reportStyle, issuer: opts.issuer },
+        {
+          style: opts.reportStyle,
+          issuer: opts.issuer,
+          title: template?.title,
+          introduction: template?.introduction,
+          closing: template?.closing,
+          includeComponents: template?.includeComponents,
+        },
       );
       for (const name of [
         "sbom.json",

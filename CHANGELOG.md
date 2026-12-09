@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0
+
+- Add remediation guidance: a vulnerability finding gains `remediation.upgradeTo`, the lowest fixed version in the supplied database that none of its merged advisories affect, and a recommendation naming it.
+- Add reviewer notes: `--notes <file>` (`schemas/notes-1.0.schema.json`) attaches author and text to matching findings as `notes`; a note that matches nothing adds `NOTE-UNMATCHED`. MCP `seculens_scan` accepts `notes`.
+- Add report templates: `--template <file>` (`schemas/template-1.0.schema.json`) sets the Word report title, introduction, closing, issuer, style, language and whether to include the component table. Command-line options take precedence.
+- Report schema 1.4 adds `remediation` and `notes` to findings; diff schema 1.1 accepts them. Older reports and diffs still validate. `seculens validate` adds `--kind notes` and `--kind template`.
+- Shared fixtures (`remediation.json`, `notes.json`, `template.json`) check the results in all three implementations.
+
 ## 1.8.0
 
 - Add `seculens diff <baseline> <current>`: compares the findings of two reports and labels each one `new`, `resolved`, `changed` or `unchanged`, listing which of status, severity, priority and waiver changed. Findings are paired by category, rule ID, subject and file.

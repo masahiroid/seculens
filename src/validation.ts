@@ -35,20 +35,28 @@ function validator(name: string): ValidateFunction {
 }
 export function validateDocument(
   input: unknown,
-  kind: "sbom" | "report" | "waivers" | "diff" = "sbom",
+  kind: "sbom" | "report" | "waivers" | "diff" | "notes" | "template" = "sbom",
 ): ValidationResult {
   let schema: string;
   if (kind === "report") {
     const version = (input as { schemaVersion?: unknown } | null)
       ?.schemaVersion;
     schema =
-      version === "1.1" || version === "1.2"
+      version === "1.1" || version === "1.2" || version === "1.3"
         ? `report-${version}.schema.json`
-        : "report-1.3.schema.json";
+        : "report-1.4.schema.json";
   } else if (kind === "waivers") schema = "waivers-1.0.schema.json";
-  else if (kind === "diff") schema = "diff-1.0.schema.json";
+  else if (kind === "diff")
+    schema =
+      (input as { schemaVersion?: unknown } | null)?.schemaVersion === "1.0"
+        ? "diff-1.0.schema.json"
+        : "diff-1.1.schema.json";
+  else if (kind === "notes") schema = "notes-1.0.schema.json";
+  else if (kind === "template") schema = "template-1.0.schema.json";
   else if (kind !== "sbom")
-    throw new Error("Kind must be sbom, report, waivers or diff");
+    throw new Error(
+      "Kind must be sbom, report, waivers, diff, notes or template",
+    );
   else {
     const d = input as Record<string, unknown> | null;
     if (

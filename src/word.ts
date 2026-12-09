@@ -27,7 +27,14 @@ export async function writeWordReport(
   report: Report,
   file: string,
   language: "en" | "ja" = "en",
-  options: { style?: "standard" | "customer"; issuer?: string } = {},
+  options: {
+    style?: "standard" | "customer";
+    issuer?: string;
+    title?: string;
+    introduction?: string;
+    closing?: string;
+    includeComponents?: boolean;
+  } = {},
 ): Promise<void> {
   if (!["en", "ja"].includes(language))
     throw new Error("Language must be en or ja");
@@ -60,10 +67,19 @@ export async function writeWordReport(
       "適用除外（waiver）は顧客が承認した判断を記録したもので、SecuLensはその内容を検証しません。適用除外した指摘は報告書に残り、終了コードの判定からのみ除外されます。",
     "Remediate the finding or renew the waiver after a new review.":
       "指摘に対応するか、再審査のうえ適用除外を更新してください。",
+    "Reviewer notes are supplied commentary that SecuLens does not verify.":
+      "レビュアーノートは提供されたコメントであり、SecuLensはその内容を検証しません。",
+    "Remove the note, or correct its ruleId or subject.":
+      "ノートを削除するか、ruleIdまたはsubjectを修正してください。",
     "Remove the waiver, or correct its ruleId or subject.":
       "適用除外を削除するか、ruleIdまたはsubjectを修正してください。",
   };
   const localize = (text: string) => (ja ? translations[text] || text : text);
+  const action = (f: (typeof report.findings)[number]) =>
+    ja && f.remediation
+      ? `${f.remediation.upgradeTo}以降へ更新し（使用したDBでこれらのアドバイザリに該当しない最小のバージョン）、更新後の動作を検証してください。`
+      : localize(f.recommendation);
+  const includeComponents = options.includeComponents !== false;
   const status = (text: string) =>
     ja
       ? (
@@ -86,6 +102,7 @@ export async function writeWordReport(
     });
   const heading = (text: string) =>
     new Paragraph({ text, heading: HeadingLevel.HEADING_1 });
+  const introduction = options.introduction ? [p(options.introduction)] : [];
   const findings = customerMode ? orderedFindings(report) : report.findings;
   const vulnerable = new Set(
     findings
@@ -96,12 +113,21 @@ export async function writeWordReport(
     (c) => c.status === "unassessed",
   ).length;
   const children: (Paragraph | Table)[] = customerMode
-    ? customerFront(report, findings, ja, options.issuer || "")
+    ? customerFront(
+        report,
+        findings,
+        ja,
+        options.issuer || "",
+        options.title,
+        options.introduction,
+      )
     : [
         new Paragraph({
-          text: ja
-            ? "ソフトウェアセキュリティ検査報告書"
-            : "Software Security Assessment Report",
+          text:
+            options.title ||
+            (ja
+              ? "ソフトウェアセキュリティ検査報告書"
+              : "Software Security Assessment Report"),
           heading: HeadingLevel.TITLE,
         }),
         p(`${report.customer} | SecuLens ${report.tool.version}`),
@@ -115,6 +141,7 @@ export async function writeWordReport(
             ? `SBOM内の${report.sbom.components.length}件の構成部品を評価しました。既知の脆弱性に該当する部品は${vulnerable}件、脆弱性照合が未判定の部品は${unresolved}件です。以下の指摘と確認事項に沿って対応してください。`
             : `Assessed ${report.sbom.components.length} SBOM components. ${vulnerable} components matched known vulnerability records; ${unresolved} components have incomplete vulnerability assessments. Review the findings and follow-up actions below.`,
         ),
+        ...introduction,
         heading(ja ? "検査範囲と根拠" : "Scope and Evidence"),
         p(`${report.sbom.format} ${report.sbom.version}`),
         p(`SBOM SHA256 ${report.sbomSha256}`),
@@ -190,7 +217,12 @@ export async function writeWordReport(
             ]
           : []),
         p(`${ja ? "根拠" : "Evidence"} ${f.evidence}`),
-        p(`${ja ? "推奨対応" : "Action"} ${localize(f.recommendation)}`),
+        p(`${ja ? "推奨対応" : "Action"} ${action(f)}`),
+        ...(f.notes || []).map((n) =>
+          p(
+            `${ja ? "レビュアーノート" : "Reviewer note"} ${n.author}: ${n.text}`,
+          ),
+        ),
       );
       if (f.aliases?.length)
         children.push(
@@ -251,36 +283,48 @@ export async function writeWordReport(
     }
   }
   if (customerMode) {
-    children.push(
-      pageBreak(),
-      heading(ja ? "4 構成部品の評価状況" : "4 Component Assessment Coverage"),
-    );
-    children.push(
-      customerTable(
-        [
+    children.push(pageBreak());
+    if (includeComponents)
+      children.push(
+        heading(
+          ja ? "4 構成部品の評価状況" : "4 Component Assessment Coverage",
+        ),
+      );
+    if (includeComponents)
+      children.push(
+        customerTable(
           [
-            ja ? "構成部品" : "Component",
-            ja ? "バージョン" : "Version",
-            ja ? "照合結果" : "Assessment",
-            ja ? "ライセンス" : "Licenses",
+            [
+              ja ? "構成部品" : "Component",
+              ja ? "バージョン" : "Version",
+              ja ? "照合結果" : "Assessment",
+              ja ? "ライセンス" : "Licenses",
+            ],
+            ...report.sbom.components.map((c) => [
+              c.name,
+              c.version || "unknown",
+              status(
+                report.checks.find((x) => x.componentId === c.id)?.status ||
+                  "unassessed",
+              ),
+              c.licenses.join("; ") || (ja ? "不明" : "Unknown"),
+            ]),
           ],
-          ...report.sbom.components.map((c) => [
-            c.name,
-            c.version || "unknown",
-            status(
-              report.checks.find((x) => x.componentId === c.id)?.status ||
-                "unassessed",
-            ),
-            c.licenses.join("; ") || (ja ? "不明" : "Unknown"),
-          ]),
-        ],
-        [65, 25, 30, 50],
-        {},
-        true,
-      ),
-    );
+          [65, 25, 30, 50],
+          {},
+          true,
+        ),
+      );
     children.push(
-      heading(ja ? "5 検査の根拠と制約" : "5 Evidence and Limitations"),
+      heading(
+        includeComponents
+          ? ja
+            ? "5 検査の根拠と制約"
+            : "5 Evidence and Limitations"
+          : ja
+            ? "4 検査の根拠と制約"
+            : "4 Evidence and Limitations",
+      ),
     );
     children.push(
       p(
@@ -309,10 +353,11 @@ export async function writeWordReport(
         }),
       );
   } else {
-    children.push(
-      heading(ja ? "構成部品の評価状況" : "Component Assessment Coverage"),
-    );
-    for (const c of report.sbom.components) {
+    if (includeComponents)
+      children.push(
+        heading(ja ? "構成部品の評価状況" : "Component Assessment Coverage"),
+      );
+    for (const c of includeComponents ? report.sbom.components : []) {
       const check = report.checks.find((x) => x.componentId === c.id);
       children.push(
         p(
@@ -326,6 +371,7 @@ export async function writeWordReport(
   }
   for (const text of [...report.limitations, ...report.sbom.warnings])
     children.push(p(localize(text)));
+  if (options.closing) children.push(p(options.closing));
   const doc = new Document({
     fonts: ja
       ? [
@@ -338,7 +384,7 @@ export async function writeWordReport(
         ]
       : [],
     creator: options.issuer || "SecuLens",
-    title: "Software Security Assessment Report",
+    title: options.title || "Software Security Assessment Report",
     styles: {
       default: {
         document: {

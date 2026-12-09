@@ -74,11 +74,11 @@ test("CLI: an active waiver keeps the finding and clears the exit code", async (
   const finding = report.findings.find((f) => f.category === "vulnerability");
   assert.equal(finding.status, "affected");
   assert.equal(finding.waiver.source, "waivers[0]");
-  assert.equal(report.schemaVersion, "1.3");
+  assert.equal(report.schemaVersion, "1.4");
   assert.equal(validateDocument(report, "report").valid, true);
   const older = { ...report, schemaVersion: "1.2" };
   assert.equal(validateDocument(older, "report").valid, false);
-  older.findings = older.findings.map(({ waiver, ...f }) => f);
+  older.findings = older.findings.map(({ waiver, remediation, ...f }) => f);
   assert.equal(validateDocument(older, "report").valid, true);
   await writeFile(waivers, waiverFile("SECULENS-DEMO-001", "2000-01-01"));
   await assert.rejects(exec(process.execPath, args), (e) => e.code === 1);

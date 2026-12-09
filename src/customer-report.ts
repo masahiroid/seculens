@@ -154,6 +154,8 @@ export function customerFront(
   findings: Finding[],
   ja: boolean,
   issuer: string,
+  title?: string,
+  introduction?: string,
 ): (Paragraph | Table)[] {
   const children: (Paragraph | Table)[] = [
     new Paragraph({
@@ -168,9 +170,11 @@ export function customerFront(
       ],
     }),
     new Paragraph({
-      text: ja
-        ? "ソフトウェアセキュリティ評価報告書"
-        : "Software Security Assessment Report",
+      text:
+        title ||
+        (ja
+          ? "ソフトウェアセキュリティ評価報告書"
+          : "Software Security Assessment Report"),
       heading: HeadingLevel.TITLE,
     }),
     p(
@@ -226,6 +230,7 @@ export function customerFront(
         ? `重大または高の指摘は${urgent}件です。優先して参照先の修正情報と利用状況を確認してください。未評価の指摘も、重要度を確定するための確認が必要です。`
         : `${urgent} findings are Critical or High. Prioritize review of available fixes and deployment context. Unrated findings also require severity review.`,
     ),
+    ...(introduction ? [p(introduction)] : []),
   );
   const actions = ja
     ? [

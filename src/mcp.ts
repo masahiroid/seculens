@@ -15,6 +15,8 @@ import {
   parseCoolOffDays,
   applyWaivers,
   validateWaivers,
+  validateNotes,
+  applyNotes,
   unwaived,
   validateDocument,
   diffReports,
@@ -56,6 +58,11 @@ export const MCP_TOOLS = [
           type: "object",
           description:
             "Waiver file contents (schemaVersion 1.0); waived findings keep their status and gain a waiver record",
+        },
+        notes: {
+          type: "object",
+          description:
+            "Reviewer notes file contents (schemaVersion 1.0); notes are attached to matching findings",
         },
         lockfileDir: {
           type: "string",
@@ -173,7 +180,7 @@ export async function handleMcpRequest(request: any): Promise<any> {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "seculens", version: "1.8.0" },
+        serverInfo: { name: "seculens", version: "1.9.0" },
       },
     };
   }
@@ -207,6 +214,10 @@ export async function handleMcpRequest(request: any): Promise<any> {
           args.waivers === undefined || args.waivers === null
             ? undefined
             : validateWaivers(args.waivers);
+        const notes =
+          args.notes === undefined || args.notes === null
+            ? undefined
+            : validateNotes(args.notes);
         const input = await readFile(path.resolve(args.sbomPath), "utf8");
         const sbom = parseSbom(JSON.parse(input));
         let records: OsvRecord[] = [];
@@ -244,6 +255,7 @@ export async function handleMcpRequest(request: any): Promise<any> {
             waivers.waivers,
             report.createdAt.slice(0, 10),
           );
+        if (notes) report.findings = applyNotes(report.findings, notes.notes);
         const counted = unwaived(report.findings);
         contentText = JSON.stringify(
           {

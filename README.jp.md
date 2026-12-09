@@ -164,7 +164,53 @@ seculens diff baseline/report.json reports/report.json -o diff.json --fail-on-ne
 - 各項目は`new`（新規）、`resolved`（解消）、`changed`（変更）、`unchanged`（変更なし）のいずれかです。`changes`には`status`、`severity`（レベル）、`priority`（レベル）、`waiver`のうち異なるものが入ります。
 - 今回の指摘に適用除外がなく、ベースラインの適用除外が今回のレポート日付（UTC）でまだ有効な場合は、`carriedWaiver`として引き継ぎます。期限切れの適用除外は引き継がず、項目は`changed`になります。
 - `-o`を省略すると差分JSONを標準出力に出します。`--fail-on-new`は、適用除外のない新規指摘に影響のある脆弱性、拒否ライセンス、セキュリティ候補があれば終了コード`1`を返します。不正なレポートは終了コード`2`です。
-- 出力は`schemas/diff-1.0.schema.json`に従います（`seculens validate diff.json --kind diff`）。MCPの`seculens_diff`は`baselinePath`と`currentPath`を受け付けます。
+- 出力は`schemas/diff-1.1.schema.json`に従います（`seculens validate diff.json --kind diff`）。MCPの`seculens_diff`は`baselinePath`と`currentPath`を受け付けます。
+
+## 修正ガイダンス
+
+使用したDBに修正版の記載がある場合、脆弱性の指摘に`remediation.upgradeTo`を付けます。これは、導入中のバージョンより新しい`fixed`のうち、統合したどのアドバイザリにも該当しない最小のバージョンです。推奨対応も「Upgrade to X or later, …」（Word日本語版では「X以降へ更新し…」）になります。根拠はDBスナップショットのみなので、更新後の動作を必ず検証してください。該当するバージョンがない指摘は従来の推奨対応のままです。
+
+## レビュアーノート
+
+`--notes`で指摘にレビュアーのコメントを付けます。
+
+```json
+{
+  "schemaVersion": "1.0",
+  "notes": [
+    { "ruleId": "GHSA-xxxx-xxxx-xxxx", "subject": "pkg:npm/lodash@4.17.20", "author": "セキュリティチーム", "text": "3月のリリースで更新予定。" }
+  ]
+}
+```
+
+- `ruleId`は指摘のルールIDまたは関連IDに一致します。`subject`（任意）で対象を1つに限定できます。一致したノートはファイル順に指摘の`notes`（source、author、text）へ追加し、Word報告書では指摘の下に表示します。
+- どの指摘にも一致しないノートは、確認用の`NOTE-UNMATCHED`を追加します。ノートはステータスや終了コードを変えず、SecuLensは内容を検証しません。
+- `seculens validate notes.json --kind notes`で`schemas/notes-1.0.schema.json`に照らして検証できます。MCPの`seculens_scan`も同じ内容を`notes`として受け付けます。
+
+## レポートテンプレート
+
+テンプレートでWord報告書の文言と構成を再利用できます。
+
+```json
+{
+  "schemaVersion": "1.0",
+  "title": "四半期サプライヤーセキュリティ評価",
+  "introduction": "本評価は12月1日に納品されたリリース候補を対象とします。",
+  "closing": "ご質問は security@example.com までお寄せください。",
+  "issuer": "Example Security",
+  "style": "customer",
+  "language": "ja",
+  "includeComponents": false
+}
+```
+
+```sh
+seculens scan sbom.json --db osv.json --template template.json
+```
+
+- `schemaVersion`以外はすべて任意です。`title`は表題を置き換え、`introduction`は冒頭の要約の後、`closing`は報告書の末尾に入ります。`includeComponents: false`で構成部品の表を省略します。
+- `style`、`language`、`issuer`は既定値です。コマンドラインの`--report-style`、`--lang`、`--issuer`が優先します。
+- `seculens validate template.json --kind template`で`schemas/template-1.0.schema.json`に照らして検証できます。テンプレートはJSON報告書を変えません。
 
 ## 対応入力と照合範囲
 
@@ -183,9 +229,11 @@ seculens diff baseline/report.json reports/report.json -o diff.json --fail-on-ne
 
 ```sh
 seculens validate sbom.json                 # SPDX 2.2/2.3 または CycloneDX 1.4〜1.7 JSON
-seculens validate report.json --kind report # SecuLens レポートスキーマ 1.1〜1.3
+seculens validate report.json --kind report # SecuLens レポートスキーマ 1.1〜1.4
 seculens validate waivers.json --kind waivers # SecuLens 適用除外ファイル 1.0
-seculens validate diff.json --kind diff       # SecuLens レポート差分 1.0
+seculens validate diff.json --kind diff       # SecuLens レポート差分 1.0〜1.1
+seculens validate notes.json --kind notes   # SecuLens レビュアーノート 1.0
+seculens validate template.json --kind template # SecuLens レポートテンプレート 1.0
 ```
 
 同梱の公式スキーマ（`schemas/`、出典・ハッシュ・ライセンスはそのREADME参照）でオフライン検証します。出力はJSON `{valid, schema, errors[]}` です。終了コード `0` は妥当、`2` は不正・未対応バージョン・入力エラーです。構造と書式の検証のみで、SBOMの網羅性や検出結果の正しさは保証しません。

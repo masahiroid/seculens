@@ -163,7 +163,53 @@ seculens diff baseline/report.json reports/report.json -o diff.json --fail-on-ne
 - Each entry is `new`, `resolved`, `changed` or `unchanged`. `changes` lists which of `status`, `severity` (level), `priority` (level) and `waiver` differ.
 - A current finding without a waiver carries the baseline waiver as `carriedWaiver` while that waiver is still active on the current report's date (UTC). An expired baseline waiver is not carried and the entry is `changed`.
 - Without `-o` the diff JSON is printed. `--fail-on-new` exits `1` when a new finding is an affected vulnerability, a denied license or a security candidate without a waiver. Invalid reports exit `2`.
-- The output follows `schemas/diff-1.0.schema.json` (`seculens validate diff.json --kind diff`). MCP `seculens_diff` takes `baselinePath` and `currentPath`.
+- The output follows `schemas/diff-1.1.schema.json` (`seculens validate diff.json --kind diff`). MCP `seculens_diff` takes `baselinePath` and `currentPath`.
+
+## Remediation guidance
+
+When the supplied database names a fixed version, a vulnerability finding gains `remediation.upgradeTo`: the lowest `fixed` version above the installed one that none of the finding's merged advisories affect. The recommendation then reads "Upgrade to X or later, …". The target comes only from the database snapshot; validate the upgrade before shipping it. Findings without such a version keep the general recommendation.
+
+## Reviewer notes
+
+Attach reviewer commentary to findings with `--notes`:
+
+```json
+{
+  "schemaVersion": "1.0",
+  "notes": [
+    { "ruleId": "GHSA-xxxx-xxxx-xxxx", "subject": "pkg:npm/lodash@4.17.20", "author": "Security team", "text": "Upgrade scheduled for the March release." }
+  ]
+}
+```
+
+- `ruleId` matches a finding's rule ID or any alias; `subject` (optional) limits the note to one subject. Matching notes are added to the finding as `notes` (source, author, text) in file order and shown under the finding in Word reports.
+- A note that matches nothing adds a `NOTE-UNMATCHED` review finding. Notes do not change statuses or exit codes, and SecuLens does not verify them.
+- `seculens validate notes.json --kind notes` checks a file against `schemas/notes-1.0.schema.json`. MCP `seculens_scan` accepts the same object as `notes`.
+
+## Report templates
+
+A template sets reusable wording and layout for the Word report:
+
+```json
+{
+  "schemaVersion": "1.0",
+  "title": "Quarterly Supplier Security Review",
+  "introduction": "This review covers the release candidate delivered on 1 December.",
+  "closing": "Contact security@example.com with questions.",
+  "issuer": "Example Security",
+  "style": "customer",
+  "language": "ja",
+  "includeComponents": false
+}
+```
+
+```sh
+seculens scan sbom.json --db osv.json --template template.json
+```
+
+- Every field except `schemaVersion` is optional. `title` replaces the report title, `introduction` follows the opening summary and `closing` ends the report. `includeComponents: false` leaves out the component table.
+- `style`, `language` and `issuer` are defaults: `--report-style`, `--lang` and `--issuer` on the command line take precedence.
+- `seculens validate template.json --kind template` checks a file against `schemas/template-1.0.schema.json`. The JSON report is unchanged by templates.
 
 ## Supported input and matching
 
@@ -182,9 +228,11 @@ A supported package URL (`pkg:npm`, `pkg:pypi`, `pkg:composer`) and version are 
 
 ```sh
 seculens validate sbom.json                 # SPDX 2.2/2.3 or CycloneDX 1.4–1.7 JSON
-seculens validate report.json --kind report # SecuLens report schema 1.1–1.3
+seculens validate report.json --kind report # SecuLens report schema 1.1–1.4
 seculens validate waivers.json --kind waivers # SecuLens waiver file 1.0
-seculens validate diff.json --kind diff       # SecuLens report diff 1.0
+seculens validate diff.json --kind diff       # SecuLens report diff 1.0–1.1
+seculens validate notes.json --kind notes   # SecuLens reviewer notes 1.0
+seculens validate template.json --kind template # SecuLens report template 1.0
 ```
 
 Validation runs offline against the official schemas bundled in `schemas/` (see its README for sources, hashes and licenses). Output is JSON `{valid, schema, errors[]}`. Exit code `0` means valid; `2` means invalid, an unsupported version, or an input error. Schema validation checks structure and formats only; it does not prove an SBOM is complete or that findings are correct.

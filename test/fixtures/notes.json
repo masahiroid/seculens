@@ -1,0 +1,476 @@
+{
+  "cases": [
+    {
+      "name": "no notes",
+      "findings": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "notes": [],
+      "expected": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": []
+        }
+      ]
+    },
+    {
+      "name": "ruleId without subject matches every subject",
+      "findings": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": []
+        },
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/right@2.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "notes": [
+        {
+          "ruleId": "GHSA-1",
+          "author": "Alice",
+          "text": "Only used in tests"
+        }
+      ],
+      "expected": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": [],
+          "notes": [
+            {
+              "source": "notes[0]",
+              "author": "Alice",
+              "text": "Only used in tests"
+            }
+          ]
+        },
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/right@2.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": [],
+          "notes": [
+            {
+              "source": "notes[0]",
+              "author": "Alice",
+              "text": "Only used in tests"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "subject limits the match",
+      "findings": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": []
+        },
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/right@2.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "notes": [
+        {
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/right@2.0.0",
+          "author": "Alice",
+          "text": "Fix scheduled"
+        }
+      ],
+      "expected": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": []
+        },
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/right@2.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": [],
+          "notes": [
+            {
+              "source": "notes[0]",
+              "author": "Alice",
+              "text": "Fix scheduled"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "aliases match",
+      "findings": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": ["CVE-2026-0001"],
+          "references": []
+        }
+      ],
+      "notes": [
+        {
+          "ruleId": "CVE-2026-0001",
+          "author": "Bob",
+          "text": "Tracked in ticket 42"
+        }
+      ],
+      "expected": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": ["CVE-2026-0001"],
+          "references": [],
+          "notes": [
+            {
+              "source": "notes[0]",
+              "author": "Bob",
+              "text": "Tracked in ticket 42"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "several notes keep file order",
+      "findings": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "notes": [
+        {
+          "ruleId": "GHSA-1",
+          "author": "Alice",
+          "text": "First"
+        },
+        {
+          "ruleId": "GHSA-1",
+          "author": "Bob",
+          "text": "Second"
+        }
+      ],
+      "expected": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": [],
+          "notes": [
+            {
+              "source": "notes[0]",
+              "author": "Alice",
+              "text": "First"
+            },
+            {
+              "source": "notes[1]",
+              "author": "Bob",
+              "text": "Second"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unmatched notes add a review finding",
+      "findings": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": []
+        }
+      ],
+      "notes": [
+        {
+          "ruleId": "GHSA-2",
+          "author": "Alice",
+          "text": "Stale"
+        },
+        {
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/other@1.0.0",
+          "author": "Bob",
+          "text": "Wrong subject"
+        }
+      ],
+      "expected": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": []
+        },
+        {
+          "category": "quality",
+          "ruleId": "NOTE-UNMATCHED",
+          "subject": "notes[0]",
+          "status": "review",
+          "summary": "Reviewer note matched no finding",
+          "evidence": "GHSA-2; by Alice",
+          "recommendation": "Remove the note, or correct its ruleId or subject."
+        },
+        {
+          "category": "quality",
+          "ruleId": "NOTE-UNMATCHED",
+          "subject": "notes[1]",
+          "status": "review",
+          "summary": "Reviewer note matched no finding",
+          "evidence": "GHSA-1 on pkg:npm/other@1.0.0; by Bob",
+          "recommendation": "Remove the note, or correct its ruleId or subject."
+        }
+      ]
+    },
+    {
+      "name": "existing notes are kept",
+      "findings": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": [],
+          "notes": [
+            {
+              "source": "notes[0]",
+              "author": "Carol",
+              "text": "Earlier"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "ruleId": "GHSA-1",
+          "author": "Dave",
+          "text": "Later"
+        }
+      ],
+      "expected": [
+        {
+          "category": "vulnerability",
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "status": "affected",
+          "summary": "Prototype pollution",
+          "evidence": "matched",
+          "recommendation": "Upgrade.",
+          "aliases": [],
+          "references": [],
+          "notes": [
+            {
+              "source": "notes[0]",
+              "author": "Carol",
+              "text": "Earlier"
+            },
+            {
+              "source": "notes[0]",
+              "author": "Dave",
+              "text": "Later"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "valid": [
+    {
+      "schemaVersion": "1.0",
+      "notes": []
+    },
+    {
+      "schemaVersion": "1.0",
+      "notes": [
+        {
+          "ruleId": "GHSA-1",
+          "subject": "pkg:npm/left@1.0.0",
+          "author": "Alice",
+          "text": "Text"
+        }
+      ]
+    }
+  ],
+  "invalid": [
+    [],
+    {
+      "notes": []
+    },
+    {
+      "schemaVersion": "1.1",
+      "notes": []
+    },
+    {
+      "schemaVersion": "1.0"
+    },
+    {
+      "schemaVersion": "1.0",
+      "notes": {}
+    },
+    {
+      "schemaVersion": "1.0",
+      "notes": [],
+      "extra": 1
+    },
+    {
+      "schemaVersion": "1.0",
+      "notes": ["x"]
+    },
+    {
+      "schemaVersion": "1.0",
+      "notes": [
+        {
+          "author": "A",
+          "text": "T"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0",
+      "notes": [
+        {
+          "ruleId": "R",
+          "text": "T"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0",
+      "notes": [
+        {
+          "ruleId": "R",
+          "author": "A",
+          "text": " "
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0",
+      "notes": [
+        {
+          "ruleId": "R",
+          "author": "A",
+          "text": "T",
+          "subject": ""
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0",
+      "notes": [
+        {
+          "ruleId": "R",
+          "author": "A",
+          "text": "T",
+          "extra": 1
+        }
+      ]
+    }
+  ]
+}

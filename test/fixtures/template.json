@@ -1,0 +1,52 @@
+{
+  "valid": [
+    {
+      "schemaVersion": "1.0"
+    },
+    {
+      "schemaVersion": "1.0",
+      "title": "Quarterly review",
+      "introduction": "Intro",
+      "closing": "Contact us",
+      "issuer": "Example Security",
+      "style": "customer",
+      "language": "ja",
+      "includeComponents": false
+    }
+  ],
+  "invalid": [
+    [],
+    {},
+    {
+      "schemaVersion": "2.0"
+    },
+    {
+      "schemaVersion": "1.0",
+      "title": ""
+    },
+    {
+      "schemaVersion": "1.0",
+      "title": " "
+    },
+    {
+      "schemaVersion": "1.0",
+      "closing": 1
+    },
+    {
+      "schemaVersion": "1.0",
+      "style": "fancy"
+    },
+    {
+      "schemaVersion": "1.0",
+      "language": "fr"
+    },
+    {
+      "schemaVersion": "1.0",
+      "includeComponents": "no"
+    },
+    {
+      "schemaVersion": "1.0",
+      "extra": true
+    }
+  ]
+}

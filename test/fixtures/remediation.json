@@ -1,0 +1,463 @@
+{
+  "cases": [
+    {
+      "name": "single fixed version",
+      "component": {
+        "id": "pkg:npm/left@1.0.0",
+        "name": "left",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "licenses": [],
+        "purl": "pkg:x/left@1.0.0"
+      },
+      "records": [
+        {
+          "id": "A",
+          "affected": [
+            {
+              "package": {
+                "ecosystem": "npm",
+                "name": "left"
+              },
+              "ranges": [
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "1.2.0"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": "1.2.0"
+    },
+    {
+      "name": "fixed versions below the component are ignored",
+      "component": {
+        "id": "pkg:npm/left@1.5.3",
+        "name": "left",
+        "version": "1.5.3",
+        "ecosystem": "npm",
+        "licenses": [],
+        "purl": "pkg:x/left@1.5.3"
+      },
+      "records": [
+        {
+          "id": "A",
+          "affected": [
+            {
+              "package": {
+                "ecosystem": "npm",
+                "name": "left"
+              },
+              "ranges": [
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "1.2.0"
+                    }
+                  ]
+                },
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "1.5.0"
+                    },
+                    {
+                      "fixed": "2.1.0"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": "2.1.0"
+    },
+    {
+      "name": "merged advisories need the highest fix",
+      "component": {
+        "id": "pkg:npm/left@1.0.0",
+        "name": "left",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "licenses": [],
+        "purl": "pkg:x/left@1.0.0"
+      },
+      "records": [
+        {
+          "id": "A",
+          "affected": [
+            {
+              "package": {
+                "ecosystem": "npm",
+                "name": "left"
+              },
+              "ranges": [
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "1.2.0"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "B",
+          "affected": [
+            {
+              "package": {
+                "ecosystem": "npm",
+                "name": "left"
+              },
+              "ranges": [
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "1.3.0"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": "1.3.0"
+    },
+    {
+      "name": "a fix reintroduced by another range is skipped",
+      "component": {
+        "id": "pkg:npm/left@1.0.0",
+        "name": "left",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "licenses": [],
+        "purl": "pkg:x/left@1.0.0"
+      },
+      "records": [
+        {
+          "id": "A",
+          "affected": [
+            {
+              "package": {
+                "ecosystem": "npm",
+                "name": "left"
+              },
+              "ranges": [
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "1.2.0"
+                    }
+                  ]
+                },
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "1.2.0"
+                    },
+                    {
+                      "fixed": "1.3.0"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": "1.3.0"
+    },
+    {
+      "name": "a fix listed as an affected version is not offered",
+      "component": {
+        "id": "pkg:npm/left@1.0.0",
+        "name": "left",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "licenses": [],
+        "purl": "pkg:x/left@1.0.0"
+      },
+      "records": [
+        {
+          "id": "A",
+          "affected": [
+            {
+              "package": {
+                "ecosystem": "npm",
+                "name": "left"
+              },
+              "ranges": [
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "1.2.0"
+                    }
+                  ]
+                }
+              ],
+              "versions": ["1.2.0"]
+            }
+          ]
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "last_affected gives no fixed version",
+      "component": {
+        "id": "pkg:npm/left@1.0.0",
+        "name": "left",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "licenses": [],
+        "purl": "pkg:x/left@1.0.0"
+      },
+      "records": [
+        {
+          "id": "A",
+          "affected": [
+            {
+              "package": {
+                "ecosystem": "npm",
+                "name": "left"
+              },
+              "ranges": [
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "last_affected": "1.0.0"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "PyPI names are canonical and versions follow PEP 440",
+      "component": {
+        "id": "pkg:PyPI/Zope.Interface@2.0",
+        "name": "Zope.Interface",
+        "version": "2.0",
+        "ecosystem": "PyPI",
+        "licenses": [],
+        "purl": "pkg:x/Zope.Interface@2.0"
+      },
+      "records": [
+        {
+          "id": "A",
+          "affected": [
+            {
+              "package": {
+                "ecosystem": "PyPI",
+                "name": "zope-interface"
+              },
+              "ranges": [
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "2.0.post1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": "2.0.post1"
+    },
+    {
+      "name": "Packagist versions follow Composer order",
+      "component": {
+        "id": "pkg:Packagist/acme/lib@1.0.0",
+        "name": "acme/lib",
+        "version": "1.0.0",
+        "ecosystem": "Packagist",
+        "licenses": [],
+        "purl": "pkg:x/acme/lib@1.0.0"
+      },
+      "records": [
+        {
+          "id": "A",
+          "affected": [
+            {
+              "package": {
+                "ecosystem": "Packagist",
+                "name": "acme/lib"
+              },
+              "ranges": [
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "1.0.1-RC1"
+                    }
+                  ]
+                },
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "1.0.1-RC1"
+                    },
+                    {
+                      "fixed": "1.0.1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": "1.0.1"
+    },
+    {
+      "name": "other packages in the record are ignored",
+      "component": {
+        "id": "pkg:npm/left@1.0.0",
+        "name": "left",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "licenses": [],
+        "purl": "pkg:x/left@1.0.0"
+      },
+      "records": [
+        {
+          "id": "A",
+          "affected": [
+            {
+              "package": {
+                "ecosystem": "npm",
+                "name": "right"
+              },
+              "ranges": [
+                {
+                  "type": "ECOSYSTEM",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "9.0.0"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "package": {
+                "ecosystem": "npm",
+                "name": "left"
+              },
+              "ranges": [
+                {
+                  "type": "SEMVER",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "1.0.5"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": "1.0.5"
+    },
+    {
+      "name": "GIT ranges give no fixed version",
+      "component": {
+        "id": "pkg:npm/left@1.0.0",
+        "name": "left",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "licenses": [],
+        "purl": "pkg:x/left@1.0.0"
+      },
+      "records": [
+        {
+          "id": "A",
+          "affected": [
+            {
+              "package": {
+                "ecosystem": "npm",
+                "name": "left"
+              },
+              "ranges": [
+                {
+                  "type": "GIT",
+                  "repo": "https://example.com/r",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "abc123"
+                    }
+                  ]
+                }
+              ],
+              "versions": ["1.0.0"]
+            }
+          ]
+        }
+      ],
+      "expected": null
+    }
+  ]
+}

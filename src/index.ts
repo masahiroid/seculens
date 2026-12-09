@@ -2,9 +2,10 @@ import { recordSeverity, mergeSeverity } from "./severity.js";
 import { createHash } from "node:crypto";
 import { parseSbom } from "./sbom.js";
 import { matchRecord, samePackage, supportedVersion } from "./matcher.js";
+import { upgradeTarget } from "./remediation.js";
 import { licenseFindings } from "./licenses.js";
 import { applyPriorities, validateContext } from "./priority.js";
-import type { Report, OsvRecord, Policy } from "./types.js";
+import type { Report, OsvRecord, Policy, Finding } from "./types.js";
 export * from "./types.js";
 export { parseSbom, computeDependencyDepths } from "./sbom.js";
 export { matchRecord } from "./matcher.js";
@@ -28,6 +29,9 @@ export {
   unwaived,
   isCalendarDate,
 } from "./waivers.js";
+export { applyNotes, validateNotes } from "./notes.js";
+export { validateTemplate } from "./template.js";
+export { upgradeTarget } from "./remediation.js";
 export { diffFindings, diffReports, failingNew } from "./diff.js";
 export type {
   DiffChange,
@@ -39,7 +43,7 @@ export type {
 } from "./diff.js";
 export { writeWordReport } from "./word.js";
 export { MCP_TOOLS, handleMcpRequest, runMcpServer } from "./mcp.js";
-export const VERSION = "1.8.0";
+export const VERSION = "1.9.0";
 export const sha256 = (text: string) =>
   createHash("sha256").update(text).digest("hex");
 export function scanSbom(
@@ -60,7 +64,7 @@ export function scanSbom(
       ? validateContext(options.policy.context)
       : undefined;
   const report: Report = {
-    schemaVersion: "1.3",
+    schemaVersion: "1.4",
     tool: { name: "SecuLens", version: VERSION },
     createdAt: options.createdAt || new Date().toISOString(),
     customer: options.customer || "Customer",
@@ -82,6 +86,7 @@ export function scanSbom(
       "Packagist matching follows Composer version normalization (up to four numeric parts and dev/alpha/beta/RC/stable/patch stability); branch versions such as dev-main or 1.x-dev are unassessed.",
     ],
   };
+  const recordsOf = new Map<Finding, OsvRecord[]>();
   for (const c of sbom.components) {
     report.findings.push(...licenseFindings(c, options.policy || {}));
     if (!supportedVersion(c)) {
@@ -130,7 +135,7 @@ export function scanSbom(
         continue;
       }
       matched = true;
-      report.findings.push({
+      const finding: Finding = {
         category: "vulnerability",
         ruleId: r.id,
         subject: c.id,
@@ -142,7 +147,9 @@ export function scanSbom(
         severity: recordSeverity(r, c),
         aliases: r.aliases || [],
         references: (r.references || []).map((x) => x.url),
-      });
+      };
+      recordsOf.set(finding, [r]);
+      report.findings.push(finding);
     }
     report.checks.push({
       componentId: c.id,
@@ -160,6 +167,7 @@ export function scanSbom(
       groups.push(finding);
       continue;
     }
+    let mergedRecords = recordsOf.get(finding)!;
     let merged = {
       ...finding,
       aliases: [...(finding.aliases || [])],
@@ -196,10 +204,18 @@ export function scanSbom(
           ].sort(),
           evidence: [merged.evidence, other.evidence].sort().join(" | "),
         };
+        mergedRecords = [...mergedRecords, ...recordsOf.get(other)!];
         groups.splice(i, 1);
         changed = true;
       }
     }
+    const component = sbom.components.find((c) => c.id === merged.subject)!;
+    const upgradeTo = upgradeTarget(component, mergedRecords);
+    if (upgradeTo !== undefined) {
+      merged.remediation = { upgradeTo };
+      merged.recommendation = `Upgrade to ${upgradeTo} or later, the lowest version not affected by these advisories in the supplied database, and validate the upgrade.`;
+    }
+    recordsOf.set(merged, mergedRecords);
     groups.push(merged);
   }
   if (context) applyPriorities(groups, sbom.components, context);

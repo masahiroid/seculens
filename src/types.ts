@@ -84,6 +84,33 @@ export interface Finding {
   file?: string;
   line?: number;
   waiver?: AppliedWaiver;
+  remediation?: { upgradeTo: string };
+  notes?: AppliedNote[];
+}
+export interface ReviewerNote {
+  ruleId: string;
+  subject?: string;
+  author: string;
+  text: string;
+}
+export interface NotesFile {
+  schemaVersion: "1.0";
+  notes: ReviewerNote[];
+}
+export interface AppliedNote {
+  source: string;
+  author: string;
+  text: string;
+}
+export interface ReportTemplate {
+  schemaVersion: "1.0";
+  title?: string;
+  introduction?: string;
+  closing?: string;
+  issuer?: string;
+  style?: "standard" | "customer";
+  language?: "en" | "ja";
+  includeComponents?: boolean;
 }
 export interface Waiver {
   ruleId: string;
@@ -124,7 +151,7 @@ export interface Check {
   reason?: string;
 }
 export interface Report {
-  schemaVersion: "1.3";
+  schemaVersion: "1.4";
   tool: { name: "SecuLens"; version: string };
   createdAt: string;
   customer: string;

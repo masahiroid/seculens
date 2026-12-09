@@ -30,7 +30,7 @@ export interface ReportSide {
   schemaVersion: string;
 }
 export interface ReportDiff extends FindingsDiff {
-  schemaVersion: "1.0";
+  schemaVersion: "1.1";
   tool: { name: "SecuLens"; version: string };
   baseline: ReportSide;
   current: ReportSide;
@@ -133,7 +133,7 @@ export function diffReports(
   version: string,
 ): ReportDiff {
   return {
-    schemaVersion: "1.0",
+    schemaVersion: "1.1",
     tool: { name: "SecuLens", version },
     baseline: side(baseline),
     current: side(current),

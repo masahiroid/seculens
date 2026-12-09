@@ -16,11 +16,10 @@ Input and DB hashes bind the report to exact evidence. Matching uses version sem
 
 ## Cross-language contract
 
-All implementations share `schemas/report-1.3.schema.json`, whose report concepts are: components, dependency edges, checks, findings, database identity, coverage limitations. Use the same advisory fixtures and boundary cases to establish parity. CLI timestamps may differ, but findings should agree for identical inputs, policy and DB snapshots.
+All implementations share `schemas/report-1.4.schema.json`, whose report concepts are: components, dependency edges, checks, findings, database identity, coverage limitations. Use the same advisory fixtures and boundary cases to establish parity. CLI timestamps may differ, but findings should agree for identical inputs, policy and DB snapshots.
 
 ## Next releases
 
-- Report templates, reviewer notes, remediation and baseline diffs.
 - Dataflow-based AST rules with documented framework coverage.
 - OS package and vendor advisories, and configurable DB providers.
 - Schema-aware SPDX 3 and XML adapters.
@@ -39,4 +38,8 @@ Lockfile integrity (`package-lock.json`, `composer.lock`) runs on every scan wit
 
 ## Baseline diffs
 
-`seculens diff` reads two reports that pass report schema validation and compares their findings with a pure function, so the shared `diff.json` fixture checks pairing, change detection and waiver carry-over offline in all three implementations. Carried waivers are evaluated on the current report's date (UTC); the diff itself has no timestamp, so the same two reports always produce the same output. The output follows `schemas/diff-1.0.schema.json`.
+`seculens diff` reads two reports that pass report schema validation and compares their findings with a pure function, so the shared `diff.json` fixture checks pairing, change detection and waiver carry-over offline in all three implementations. Carried waivers are evaluated on the current report's date (UTC); the diff itself has no timestamp, so the same two reports always produce the same output. The output follows `schemas/diff-1.1.schema.json`.
+
+## Remediation, notes and templates
+
+The upgrade target of a vulnerability finding is computed by a pure function of the component and the OSV records merged into the finding: the lowest `fixed` event above the installed version that every record reports as not affected, using the same version comparison as matching. Reviewer notes are applied after waivers by a pure function, like waivers. The shared `remediation.json` and `notes.json` fixtures check both offline in all three implementations; `template.json` checks template validation. Templates affect only the Word report.

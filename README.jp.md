@@ -2,9 +2,39 @@
 
 [English](README.md) | [日本語](README.jp.md)
 
-SecuLensはTypeScriptで実装したセキュリティ評価CLI・ライブラリです。SPDXとCycloneDXのSBOMを読み込み、コンポーネントのバージョンをOSVの脆弱性情報と独自に照合します。ライセンスポリシーの評価、JavaScript／TypeScriptのAST解析、顧客提出用Wordレポートの生成にも対応します。
+SPDX・CycloneDX（JSON形式）のSBOMから、顧客への報告やチーム内レビューに使える日本語または英語のWordレポートを作成します。依存関係をOSVの脆弱性情報と照合し、ライセンスポリシーの確認結果と判定根拠（使用したSBOMと脆弱性データのSHA-256など）をJSONでも出力できます。
 
-**バージョン1.1.0。** 検出結果は確認のための根拠であり、安全性や法令遵守を保証するものではありません。[独立したPython実装](https://github.com/masahiroid/seculens-python)も公開しています。[独立したPHP実装](https://github.com/masahiroid/seculens-php)も公開しています。
+[![サンプルSBOMから生成した日本語Wordレポートの1ページ目](https://raw.githubusercontent.com/masahiroid/seculens/main/samples/preview-ja.png)](https://github.com/masahiroid/seculens/blob/main/samples/report-ja.docx)
+
+**インストール前に確認できるサンプル：** 入力SBOM [`examples/cyclonedx.json`](https://github.com/masahiroid/seculens/blob/main/examples/cyclonedx.json) → Wordレポート [`samples/report-ja.docx`](https://github.com/masahiroid/seculens/blob/main/samples/report-ja.docx)、JSON [`samples/report-ja.json`](https://github.com/masahiroid/seculens/blob/main/samples/report-ja.json)。顧客名と対象名は架空で、[`examples/database.json`](https://github.com/masahiroid/seculens/blob/main/examples/database.json) の脆弱性情報は説明用の合成データです。下の最短手順のコマンドで生成しています。
+
+検出結果は確認のための根拠であり、安全性や法令遵守を保証するものではありません。
+
+## 最短手順：サンプルSBOMから日本語Wordレポートを作る
+
+Node.js 22.12以降が必要です。サンプルのSBOM、脆弱性データベース、ライセンスポリシーはnpmパッケージに同梱されています。
+
+```sh
+mkdir seculens-demo && cd seculens-demo
+npm install seculens
+npx seculens scan node_modules/seculens/examples/cyclonedx.json \
+  --db node_modules/seculens/examples/database.json \
+  --policy node_modules/seculens/examples/policy.json \
+  --customer "Sample Customer Inc." --target "Demo Storefront" \
+  --lang ja --report-style customer --output reports/sample
+```
+
+`reports/sample/report.docx`（日本語Wordレポート）と`reports/sample/report.json`（検出結果と根拠）が作成され、入力の`sbom.json`と`database.json`の写しも保存されます。`--db`で同梱のサンプルデータを指定しているため、ネットワークには接続しません。自分のSBOMを検査するときは`--db …`の代わりに`--fetch-osv`を指定すると最新のOSV情報を取得します。この場合はネットワーク接続が必要で、パッケージ名とエコシステムを`api.osv.dev`へ送信します。`--lang ja`を省くと英語のレポートになります。
+
+## ほかの実装と詳しい使い方
+
+- **Python版：** [PyPI](https://pypi.org/project/seculens/)から`python -m pip install seculens`。[Python版README](https://github.com/masahiroid/seculens-python/blob/main/README.jp.md)を参照してください。
+- **PHP版：** [Packagist](https://packagist.org/packages/masahiroid/seculens)から`composer require --dev masahiroid/seculens`。[PHP版README](https://github.com/masahiroid/seculens-php/blob/main/README.jp.md)を参照してください。
+- **実演記事：** Zennの[npm・pip・Composerで始めるSecuLens](https://zenn.dev/masahiroid/articles/seculens-evidence-and-rescan)で、レポートの読み方から修正・再検査までを紹介しています。
+- **製品ページ：** [TIPのSecuLens紹介ページ](https://tip.co.jp/seculens/)。
+- **VS Code：** エディター上でSBOMを確認するなら[SBOM Vulnerability Scanner](https://marketplace.visualstudio.com/items?itemName=masahirocom.sbom-vulnerability-scanner)、CIや定期実行でレポートを作るならSecuLensが向いています。
+
+3つの実装はレポートのスキーマが共通で、同じSBOMに対する脆弱性とライセンスの検出結果は一致します。ソースコードの検査はそれぞれの言語が対象です。
 
 ## インストール
 

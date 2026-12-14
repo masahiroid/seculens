@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: README and README.jp open with what SecuLens produces (Word and JSON reports from SPDX and CycloneDX SBOMs), a sample report preview, a quick start from the bundled sample SBOM and links to the other implementations, the Zenn walkthrough and the TIP product page. Package description and keywords mention SPDX, CycloneDX, SBOM, OSV and Word reports. Add a sample Japanese Word report, its JSON and a preview image under `samples/` (not included in the npm package).
+
 ## 1.9.0
 
 - Add remediation guidance: a vulnerability finding gains `remediation.upgradeTo`, the lowest fixed version in the supplied database that none of its merged advisories affect, and a recommendation naming it.

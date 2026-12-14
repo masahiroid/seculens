@@ -8,6 +8,7 @@ releases/
 .seculens/
 reports/
 *.docx
+!samples/*.docx
 *.json.bak
 
 # Environment variables & secrets

@@ -1,7 +1,7 @@
 {
   "name": "seculens",
   "version": "1.9.0",
-  "description": "Evidence-based SBOM vulnerability matching, license policy checks, static analysis and Word reports.",
+  "description": "Turn SPDX and CycloneDX SBOMs into English or Japanese Word reports: OSV vulnerability matching, license policy checks, JS/TS static analysis and JSON results with evidence.",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
@@ -47,8 +47,12 @@
     "spdx",
     "cyclonedx",
     "vulnerability",
+    "osv",
+    "license",
     "sast",
-    "docx"
+    "docx",
+    "word-report",
+    "report"
   ],
   "dependencies": {
     "@renovatebot/pep440": "^5.0.1",

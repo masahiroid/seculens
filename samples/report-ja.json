@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "1.4",
+  "tool": {
+    "name": "SecuLens",
+    "version": "1.9.0"
+  },
+  "createdAt": "2026-12-14T14:39:12.706Z",
+  "customer": "Sample Customer Inc.",
+  "target": "Demo Storefront",
+  "sbomSha256": "4c64886c74f39c7dedcbf764653e186b6b803b698e84e03569e3ba8de4101d87",
+  "database": {
+    "source": "database.json",
+    "sha256": "b8f77ef8af31893ede83e44e7d2e3ae3e75b1a1e3b78fc010f2a7d421e96de15"
+  },
+  "sbom": {
+    "format": "CycloneDX",
+    "version": "1.6",
+    "components": [
+      {
+        "id": "lodash",
+        "name": "lodash",
+        "version": "4.17.20",
+        "purl": "pkg:npm/lodash@4.17.20",
+        "ecosystem": "npm",
+        "licenses": [
+          "MIT"
+        ]
+      },
+      {
+        "id": "requests",
+        "name": "requests",
+        "version": "2.31.0",
+        "purl": "pkg:pypi/requests@2.31.0",
+        "ecosystem": "PyPI",
+        "licenses": [
+          "Apache-2.0"
+        ]
+      },
+      {
+        "id": "symfony",
+        "name": "symfony/http-foundation",
+        "version": "5.4.0",
+        "purl": "pkg:composer/symfony/http-foundation@5.4.0",
+        "ecosystem": "Packagist",
+        "licenses": [
+          "MIT"
+        ]
+      }
+    ],
+    "dependencies": [],
+    "warnings": []
+  },
+  "checks": [
+    {
+      "componentId": "lodash",
+      "status": "matched",
+      "recordsChecked": 1
+    },
+    {
+      "componentId": "requests",
+      "status": "no-match",
+      "recordsChecked": 0
+    },
+    {
+      "componentId": "symfony",
+      "status": "no-match",
+      "recordsChecked": 0
+    }
+  ],
+  "findings": [
+    {
+      "category": "vulnerability",
+      "ruleId": "SECULENS-DEMO-001",
+      "subject": "lodash",
+      "status": "affected",
+      "summary": "Demonstration advisory for boundary testing",
+      "evidence": "npm:lodash@4.17.20; matched against affected versions/ranges in SECULENS-DEMO-001",
+      "recommendation": "Upgrade to 4.17.21 or later, the lowest version not affected by these advisories in the supplied database, and validate the upgrade.",
+      "severity": {
+        "level": "unknown",
+        "sources": []
+      },
+      "aliases": [],
+      "references": [
+        "https://example.org/demo-advisory"
+      ],
+      "remediation": {
+        "upgradeTo": "4.17.21"
+      }
+    }
+  ],
+  "limitations": [
+    "No match means no matching record in the supplied database snapshot, not absence of vulnerabilities.",
+    "License policy checks are not a legal compliance determination.",
+    "AST rules identify review candidates and complexity, not proven exploitability.",
+    "Priority combines advisory severity with customer-supplied context that SecuLens does not verify; it does not establish exploitability.",
+    "SBOM content and package identifiers are supplied by the generating tool.",
+    "Packagist matching follows Composer version normalization (up to four numeric parts and dev/alpha/beta/RC/stable/patch stability); branch versions such as dev-main or 1.x-dev are unassessed."
+  ]
+}

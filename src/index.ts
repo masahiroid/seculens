@@ -43,7 +43,7 @@ export type {
 } from "./diff.js";
 export { writeWordReport } from "./word.js";
 export { MCP_TOOLS, handleMcpRequest, runMcpServer } from "./mcp.js";
-export const VERSION = "1.9.0";
+export const VERSION = "1.9.1";
 export const sha256 = (text: string) =>
   createHash("sha256").update(text).digest("hex");
 export function scanSbom(

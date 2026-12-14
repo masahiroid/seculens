@@ -2,9 +2,9 @@
   "schemaVersion": "1.4",
   "tool": {
     "name": "SecuLens",
-    "version": "1.9.0"
+    "version": "1.9.1"
   },
-  "createdAt": "2026-12-14T14:39:12.706Z",
+  "createdAt": "2026-12-14T16:00:23.593Z",
   "customer": "Sample Customer Inc.",
   "target": "Demo Storefront",
   "sbomSha256": "4c64886c74f39c7dedcbf764653e186b6b803b698e84e03569e3ba8de4101d87",

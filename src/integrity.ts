@@ -278,6 +278,38 @@ export async function fetchReleaseDates(
   return dates;
 }
 
+export const COOL_OFF_LIMITATION =
+  "Release dates could not be retrieved for some npm, PyPI or Packagist components; those components were not checked against the cool-off period.";
+
+/** Subjects (`name@version`) of cool-off targets with no usable release timestamp. */
+export function coolOffUnverified(
+  components: Component[],
+  published: ReleaseDates,
+): string[] {
+  return coolOffTargets(components)
+    .filter((c) => {
+      const timeStr = published[c.ecosystem!]?.[`${c.name}@${c.version}`];
+      return typeof timeStr !== "string" || timestampMs(timeStr) === null;
+    })
+    .map((c) => `${c.name}@${c.version}`);
+}
+
+/** Cool-off findings plus the subjects whose release date could not be checked. */
+export async function assessPackageCoolOff(
+  components: Component[],
+  minDays: number = 7,
+  now: Date = new Date(),
+  lookup: (
+    components: Component[],
+  ) => Promise<ReleaseDates> = fetchReleaseDates,
+): Promise<{ findings: Finding[]; unverified: string[] }> {
+  const published = await lookup(components);
+  return {
+    findings: coolOffFindings(components, published, minDays, now),
+    unverified: coolOffUnverified(components, published),
+  };
+}
+
 /** Check if components have been released within the specified cool-off period. */
 export async function checkPackageCoolOff(
   components: Component[],

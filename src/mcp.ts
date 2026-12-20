@@ -11,7 +11,8 @@ import {
   writeWordReport,
   sha256,
   checkLockfileIntegrity,
-  checkPackageCoolOff,
+  assessPackageCoolOff,
+  COOL_OFF_LIMITATION,
   parseCoolOffDays,
   applyWaivers,
   validateWaivers,
@@ -180,7 +181,7 @@ export async function handleMcpRequest(request: any): Promise<any> {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "seculens", version: "1.9.1" },
+        serverInfo: { name: "seculens", version: "1.9.2" },
       },
     };
   }
@@ -245,9 +246,13 @@ export async function handleMcpRequest(request: any): Promise<any> {
           ...(await checkLockfileIntegrity(lockfileDir, sbom)),
         );
         if (coolOffDays !== undefined) {
-          report.findings.push(
-            ...(await checkPackageCoolOff(sbom.components, coolOffDays)),
+          const coolOff = await assessPackageCoolOff(
+            sbom.components,
+            coolOffDays,
           );
+          report.findings.push(...coolOff.findings);
+          if (coolOff.unverified.length)
+            report.limitations.push(COOL_OFF_LIMITATION);
         }
         if (waivers)
           report.findings = applyWaivers(
@@ -272,6 +277,7 @@ export async function handleMcpRequest(request: any): Promise<any> {
               ).length,
             },
             findings: report.findings,
+            limitations: report.limitations,
           },
           null,
           2,

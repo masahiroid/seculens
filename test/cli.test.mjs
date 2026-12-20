@@ -163,3 +163,26 @@ test("CLI reports insecure lockfile URLs next to the SBOM", async () => {
     report.findings.some((f) => f.ruleId === "SC-INSECURE-REGISTRY-URL" && f.subject === "acme/http"),
   );
 });
+test("CLI records a limitation when cool-off release dates cannot be retrieved", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "seculens-cli-"));
+  const offline = path.join(dir, "offline.mjs");
+  await writeFile(offline, 'globalThis.fetch = async () => { throw new Error("offline"); };\n');
+  await exec(process.execPath, [
+    "--import",
+    offline,
+    "dist/cli.js",
+    "scan",
+    "examples/cyclonedx.json",
+    "--db",
+    "examples/database.json",
+    "--cool-off",
+    "7",
+    "--output",
+    path.join(dir, "out"),
+  ]).catch((e) => {
+    if (e.code !== 1) throw e;
+  });
+  const report = JSON.parse(await readFile(path.join(dir, "out", "report.json"), "utf8"));
+  assert.ok(report.limitations.some((l) => l.includes("Release dates could not be retrieved")));
+  assert.equal(report.findings.filter((f) => f.ruleId === "SC-PACKAGE-AGE-UNVERIFIED").length, 0);
+});

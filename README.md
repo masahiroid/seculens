@@ -92,7 +92,7 @@ A missing or unparseable lockfile is skipped. This check does not use the networ
 seculens scan sbom.json --db database.json --cool-off 7 --output reports
 ```
 
-`--cool-off DAYS` (1 to 3650) reports `SC-PACKAGE-AGE-UNVERIFIED` for npm, PyPI and Packagist releases younger than `DAYS` days. It sends package names and versions to `registry.npmjs.org`, `pypi.org` and `repo.packagist.org`. A release date that cannot be fetched is not reported, so a clean result does not prove that every release is old enough. The MCP `seculens_scan` tool accepts the same options as `lockfileDir` and `coolOffDays`.
+`--cool-off DAYS` (1 to 3650) reports `SC-PACKAGE-AGE-UNVERIFIED` for npm, PyPI and Packagist releases younger than `DAYS` days. It sends package names and versions to `registry.npmjs.org`, `pypi.org` and `repo.packagist.org`. A release date that cannot be fetched produces no finding; instead the report's limitations (and the Word report) state that some components were not checked against the cool-off period. The MCP `seculens_scan` tool accepts the same options as `lockfileDir` and `coolOffDays`, and its result includes the report's `limitations`.
 
 ## Generate an SBOM
 

@@ -113,6 +113,17 @@ test("MCP seculens_scan checks lockfileDir and rejects invalid coolOffDays", asy
       (f) => f.ruleId === "SC-INSECURE-REGISTRY-URL",
     ),
   );
+  assert.deepEqual(JSON.parse(ok.result.content[0].text).limitations.length > 0, true);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    throw new Error("offline");
+  };
+  try {
+    const offline = JSON.parse((await call({ coolOffDays: 7 })).result.content[0].text);
+    assert.ok(offline.limitations.some((l) => l.includes("Release dates could not be retrieved")));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
   for (const coolOffDays of [0, 1.5, "x"]) {
     const bad = await call({ coolOffDays });
     assert.equal(bad.result.isError, true);

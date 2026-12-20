@@ -30,7 +30,7 @@ See the README customer report mode section for severity evidence and layout opt
 
 ## Supply-chain checks
 
-Lockfile integrity (`package-lock.json`, `composer.lock`) runs on every scan without network access. `--cool-off` looks up release dates for npm, PyPI and Packagist components and evaluates them with a pure function, so the decision is tested offline against the shared `supply-chain.json` fixture, which all three implementations must reproduce field for field. Failed lookups produce no finding.
+Lockfile integrity (`package-lock.json`, `composer.lock`) runs on every scan without network access. `--cool-off` looks up release dates for npm, PyPI and Packagist components and evaluates them with a pure function, so the decision is tested offline against the shared `supply-chain.json` fixture, which all three implementations must reproduce field for field. Failed lookups produce no finding; the subjects without a usable date are returned as `unverified`, and any such subject adds a fixed coverage limitation to the report (`expectedUnverified` in the shared fixture).
 
 ## Waivers
 

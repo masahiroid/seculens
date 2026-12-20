@@ -8,7 +8,10 @@ import {
   computeDependencyDepths,
   checkLockfileIntegrity,
   checkPackageCoolOff,
+  assessPackageCoolOff,
+  COOL_OFF_LIMITATION,
   coolOffFindings,
+  coolOffUnverified,
   expandPackagistVersions,
   fetchReleaseDates,
   parseCoolOffDays,
@@ -201,4 +204,20 @@ test("expandPackagistVersions honours __unset", () => {
     expandPackagistVersions([{ version: "2.0.0", time: "t2", license: ["MIT"] }, { version: "1.0.0", license: "__unset" }]),
     [{ version: "2.0.0", time: "t2", license: ["MIT"] }, { version: "1.0.0", time: "t2" }],
   );
+});
+
+test("shared cool-off fixture: unverified release dates agree across languages", () => {
+  const f = shared.coolOff;
+  assert.deepEqual(coolOffUnverified(f.components, f.published), f.expectedUnverified);
+});
+
+test("assessPackageCoolOff returns findings and unverified subjects", async () => {
+  const f = shared.coolOff;
+  const result = await assessPackageCoolOff(f.components, f.minDays, new Date(f.now), async () => f.published);
+  assert.deepEqual(result, { findings: f.expected, unverified: f.expectedUnverified });
+  assert.deepEqual(
+    await assessPackageCoolOff(f.components, f.minDays, new Date(f.now), async () => ({})),
+    { findings: [], unverified: ["fresh@1.0.0", "@scope/fresh@2.0.0", "edge@1.0.0", "almost@1.0.0", "future@1.0.0", "unknown@1.0.0", "naive@1.0.0", "bad@1.0.0", "requests@2.40.0", "acme/lib@1.2.0"] },
+  );
+  assert.match(COOL_OFF_LIMITATION, /could not be retrieved/);
 });

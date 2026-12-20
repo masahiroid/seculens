@@ -468,6 +468,11 @@
         "recommendation": "Allow a cool-off period before upgrading in production to guard against compromised zero-day releases."
       }
     ],
+    "expectedUnverified": [
+      "unknown@1.0.0",
+      "naive@1.0.0",
+      "bad@1.0.0"
+    ],
     "validDays": [
       "1",
       "7",

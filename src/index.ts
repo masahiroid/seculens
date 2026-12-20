@@ -16,8 +16,11 @@ export { fetchDatabase, validateDatabase } from "./database.js";
 export { analyze, checkLifecycleScripts } from "./analysis.js";
 export {
   checkLockfileIntegrity,
+  assessPackageCoolOff,
   checkPackageCoolOff,
+  COOL_OFF_LIMITATION,
   coolOffFindings,
+  coolOffUnverified,
   fetchReleaseDates,
   expandPackagistVersions,
   parseCoolOffDays,
@@ -43,7 +46,7 @@ export type {
 } from "./diff.js";
 export { writeWordReport } from "./word.js";
 export { MCP_TOOLS, handleMcpRequest, runMcpServer } from "./mcp.js";
-export const VERSION = "1.9.1";
+export const VERSION = "1.9.2";
 export const sha256 = (text: string) =>
   createHash("sha256").update(text).digest("hex");
 export function scanSbom(

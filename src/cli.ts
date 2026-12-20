@@ -24,7 +24,8 @@ import {
   writeWordReport,
   analyze,
   checkLockfileIntegrity,
-  checkPackageCoolOff,
+  assessPackageCoolOff,
+  COOL_OFF_LIMITATION,
   parseCoolOffDays,
   runMcpServer,
   applyWaivers,
@@ -46,7 +47,7 @@ const NOTES_LIMITATION =
 const cli = new Command()
   .name("seculens")
   .description("SBOM assessment and evidence-based customer reports")
-  .version("1.9.1");
+  .version("1.9.2");
 cli
   .command("validate")
   .description("Validate SBOM or report JSON offline against bundled schemas")
@@ -285,9 +286,10 @@ cli
       );
     }
     if (coolOffDays !== undefined) {
-      report.findings.push(
-        ...(await checkPackageCoolOff(sbom.components, coolOffDays)),
-      );
+      const coolOff = await assessPackageCoolOff(sbom.components, coolOffDays);
+      report.findings.push(...coolOff.findings);
+      if (coolOff.unverified.length)
+        report.limitations.push(COOL_OFF_LIMITATION);
     }
     if (waivers) {
       report.findings = applyWaivers(

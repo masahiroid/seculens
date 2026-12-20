@@ -67,6 +67,8 @@ export async function writeWordReport(
       "適用除外（waiver）は顧客が承認した判断を記録したもので、SecuLensはその内容を検証しません。適用除外した指摘は報告書に残り、終了コードの判定からのみ除外されます。",
     "Remediate the finding or renew the waiver after a new review.":
       "指摘に対応するか、再審査のうえ適用除外を更新してください。",
+    "Release dates could not be retrieved for some npm, PyPI or Packagist components; those components were not checked against the cool-off period.":
+      "一部のnpm・PyPI・Packagistコンポーネントは公開日を取得できなかったため、クールオフ期間の確認を行っていません。",
     "Reviewer notes are supplied commentary that SecuLens does not verify.":
       "レビュアーノートは提供されたコメントであり、SecuLensはその内容を検証しません。",
     "Remove the note, or correct its ruleId or subject.":

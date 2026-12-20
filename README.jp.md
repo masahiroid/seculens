@@ -93,7 +93,7 @@ seculens scan sbom.json --fetch-osv --policy policy.json --output reports
 seculens scan sbom.json --db database.json --cool-off 7 --output reports
 ```
 
-`--cool-off 日数`（1〜3650）を指定すると、公開から指定日数未満のnpm・PyPI・Packagistのリリースを`SC-PACKAGE-AGE-UNVERIFIED`として報告します。パッケージ名とバージョンを`registry.npmjs.org`、`pypi.org`、`repo.packagist.org`に送信します。公開日を取得できなかったリリースは報告されないため、検出がなくてもすべてのリリースが十分に古いとは限りません。MCPの`seculens_scan`ツールでも`lockfileDir`と`coolOffDays`として指定できます。
+`--cool-off 日数`（1〜3650）を指定すると、公開から指定日数未満のnpm・PyPI・Packagistのリリースを`SC-PACKAGE-AGE-UNVERIFIED`として報告します。パッケージ名とバージョンを`registry.npmjs.org`、`pypi.org`、`repo.packagist.org`に送信します。公開日を取得できなかったリリースは指摘になりませんが、その場合はレポートの制約事項（Word報告書を含む）に、一部のコンポーネントでクールオフ期間を確認できなかった旨を記載します。MCPの`seculens_scan`ツールでも`lockfileDir`と`coolOffDays`として指定でき、結果にはレポートの`limitations`が含まれます。
 
 ## SBOMの生成
 

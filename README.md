@@ -2,6 +2,8 @@
 
 [English](README.md) | [日本語](README.jp.md)
 
+Provided by [AntenneFrance](https://app.antennefrance.com/security). See our other security tools on the [AntenneFrance Security page](https://app.antennefrance.com/security).
+
 Turn SPDX and CycloneDX JSON SBOMs into English or Japanese Word reports for customer and team reviews. SecuLens checks dependencies against OSV advisories, evaluates license policies, and exports JSON results with supporting evidence, including SHA-256 digests of the SBOM and advisory data used.
 
 [![First page of a Japanese SecuLens Word report generated from the sample SBOM](https://raw.githubusercontent.com/masahiroid/seculens/main/samples/preview-ja.png)](https://github.com/masahiroid/seculens/blob/main/samples/report-ja.docx)

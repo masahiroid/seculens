@@ -114,7 +114,9 @@ seculens scan sbom.json --db database.json --source ./src --output reports
 
 直接の`eval`、`new Function`、`innerHTML`／`outerHTML`への代入に加え、サプライチェーン攻撃で悪用されやすい**子プロセス起動（`child_process`）**、**環境変数アクセス（`process.env`）**、**機密認証パス（`~/.ssh`, `~/.aws`, `~/.npmrc`など）の参照**、循環的複雑度が10を超える関数、ネスト深度が4を超える関数を確認候補として検出します。さらにプロジェクトルートの`package.json`や`package-lock.json`から、インストール時に自動実行される**ライフサイクルスクリプト（`preinstall` / `install` / `postinstall`）**を持つコンポーネントを検出します。`&&`、`||`、`??`も複雑度に加算し、入れ子の関数は個別に測定します。構文エラーは解析範囲の不足として記録します。生成物フォルダーとシンボリックリンクはスキップします。
 
-構文およびメタデータに基づく確認候補です。この版には関数間データフロー解析、型に基づく呼び出し解決、悪用可能性の判定、Python／PHPのAST解析はありません。同名のローカル変数などによる誤検出や、未検出の危険な構文があり得ます。
+データフロールール（`JS-TAINT-*`）は、1つの関数内（またはファイルのトップレベル）でユーザー入力をソースの記述順に追跡します。ソースは`req`／`request`の`.query`・`.body`・`.params`・`.headers`・`.cookies`、`process.argv`、`location.search`／`.hash`／`.href`、`document.cookie`／`document.URL`です。代入、`+=`、分割代入、`for...of`／`for...in`、文字列連結、テンプレートリテラル、関数呼び出しを通じて汚染が伝わり、再代入または`parseInt`、`parseFloat`、`Number`、`Boolean`、`encodeURIComponent`、`encodeURI`、`escape`、`escapeHtml`、`sanitize`を通すと解除されます。シンクは`eval`と`new Function`（`JS-TAINT-CODE`）、ファイル内でimport／requireした`child_process`の呼び出し（`JS-TAINT-COMMAND`）、`.query`・`.execute`・`.raw`の第1引数（`JS-TAINT-SQL`）、`innerHTML`／`outerHTML`への代入・`document.write`・`insertAdjacentHTML`・`res.send`（`JS-TAINT-HTML`）、`fs`のファイル操作・`res.sendFile`・`res.download`の第1引数（`JS-TAINT-PATH`）です。根拠には`source req.query (line 3) -> sink cp.exec (line 5)`のようにソースとシンクの行を記録します。引数はソースとして扱わず、入れ子の関数は別のスコープです。分岐は条件を考慮せず記述順に読みます。
+
+構文およびメタデータに基づく確認候補です。関数間データフロー解析、フレームワーク固有のソース対応、型に基づく呼び出し解決、悪用可能性の判定、Python／PHPのAST解析はこの実装にはありません。同名のローカル変数などによる誤検出や、未検出の危険な構文があり得ます。
 
 ## ライセンスポリシー
 

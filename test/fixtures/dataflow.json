@@ -1,0 +1,184 @@
+{
+  "cases": [
+    {
+      "name": "javascript: variable chain reaches child_process",
+      "language": "javascript",
+      "file": "run.js",
+      "code": "const cp = require(\"child_process\");\nfunction run(req) {\n  const name = req.query.name;\n  const cmd = \"ls \" + name;\n  cp.exec(cmd);\n}\n",
+      "expected": [
+        {
+          "rule": "TAINT-COMMAND",
+          "line": 5,
+          "evidence": "source req.query (line 3) -> sink cp.exec (line 5)"
+        }
+      ]
+    },
+    {
+      "name": "javascript: parameters, sanitizers and reassignment",
+      "language": "javascript",
+      "file": "page.ts",
+      "code": "function page(req: any, db: any, el: any) {\n  let id = req.params.id;\n  db.query(\"SELECT * FROM t WHERE id = ?\", [id]);\n  db.query(`SELECT * FROM t WHERE id = ${id}`);\n  const n = parseInt(req.query.n, 10);\n  db.query(\"SELECT \" + n);\n  /x/.exec(id);\n  el.innerHTML = req.body.html;\n  id = \"safe\";\n  db.query(\"SELECT \" + id);\n}\n",
+      "expected": [
+        {
+          "rule": "TAINT-SQL",
+          "line": 4,
+          "evidence": "source req.params (line 2) -> sink db.query (line 4)"
+        },
+        {
+          "rule": "TAINT-HTML",
+          "line": 8,
+          "evidence": "source req.body (line 8) -> sink el.innerHTML (line 8)"
+        }
+      ]
+    },
+    {
+      "name": "javascript: top level and function scopes are separate",
+      "language": "javascript",
+      "file": "scopes.mjs",
+      "code": "import { execSync } from \"node:child_process\";\nimport fs from \"fs\";\nconst arg = process.argv[2];\nexecSync(arg);\nfunction other() {\n  fs.readFileSync(arg);\n  const p = location.search;\n  fs.readFileSync(p);\n  eval(document.cookie);\n}\n",
+      "expected": [
+        {
+          "rule": "TAINT-COMMAND",
+          "line": 4,
+          "evidence": "source process.argv (line 3) -> sink execSync (line 4)"
+        },
+        {
+          "rule": "TAINT-PATH",
+          "line": 8,
+          "evidence": "source location.search (line 7) -> sink fs.readFileSync (line 8)"
+        },
+        {
+          "rule": "TAINT-CODE",
+          "line": 9,
+          "evidence": "source document.cookie (line 9) -> sink eval (line 9)"
+        }
+      ]
+    },
+    {
+      "name": "javascript: destructuring and loop variables",
+      "language": "javascript",
+      "file": "list.js",
+      "code": "function list(req, res) {\n  const { dir } = req.query;\n  for (const f of req.body.files) {\n    res.send(f);\n  }\n  res.sendFile(dir);\n}\n",
+      "expected": [
+        {
+          "rule": "TAINT-HTML",
+          "line": 4,
+          "evidence": "source req.body (line 3) -> sink res.send (line 4)"
+        },
+        {
+          "rule": "TAINT-PATH",
+          "line": 6,
+          "evidence": "source req.query (line 2) -> sink res.sendFile (line 6)"
+        }
+      ]
+    },
+    {
+      "name": "python: variable chain reaches os.system",
+      "language": "python",
+      "file": "run.py",
+      "code": "import os\nfrom flask import request\n\ndef run():\n    name = request.args.get(\"name\")\n    cmd = \"ls \" + name\n    os.system(cmd)\n",
+      "expected": [
+        {
+          "rule": "TAINT-COMMAND",
+          "line": 7,
+          "evidence": "source request.args (line 5) -> sink os.system (line 7)"
+        }
+      ]
+    },
+    {
+      "name": "python: parameters, sanitizers and reassignment",
+      "language": "python",
+      "file": "page.py",
+      "code": "import shlex\nimport subprocess\n\ndef page(cursor):\n    user = input()\n    cursor.execute(\"SELECT * FROM t WHERE id = %s\", (user,))\n    cursor.execute(f\"SELECT * FROM t WHERE id = {user}\")\n    safe = shlex.quote(user)\n    subprocess.run(\"ls \" + safe, shell=True)\n    n = int(user)\n    cursor.execute(\"SELECT %d\" % n)\n    user = \"fixed\"\n    cursor.execute(\"SELECT \" + user)\n",
+      "expected": [
+        {
+          "rule": "TAINT-SQL",
+          "line": 7,
+          "evidence": "source input (line 5) -> sink cursor.execute (line 7)"
+        }
+      ]
+    },
+    {
+      "name": "python: top level and function scopes are separate",
+      "language": "python",
+      "file": "scopes.py",
+      "code": "import pickle\nimport sys\n\ndata = sys.argv[1]\npickle.loads(data)\n\ndef other(request):\n    open(data)\n    for path in request.GET.getlist(\"p\"):\n        open(path)\n    eval(request.POST[\"code\"])\n",
+      "expected": [
+        {
+          "rule": "TAINT-DESERIALIZATION",
+          "line": 5,
+          "evidence": "source sys.argv (line 4) -> sink pickle.loads (line 5)"
+        },
+        {
+          "rule": "TAINT-PATH",
+          "line": 10,
+          "evidence": "source request.GET (line 9) -> sink open (line 10)"
+        },
+        {
+          "rule": "TAINT-CODE",
+          "line": 11,
+          "evidence": "source request.POST (line 11) -> sink eval (line 11)"
+        }
+      ]
+    },
+    {
+      "name": "php: variable chain reaches system",
+      "language": "php",
+      "file": "run.php",
+      "code": "<?php\nfunction run() {\n    $name = $_GET['name'];\n    $cmd = 'ls ' . $name;\n    system($cmd);\n}\n",
+      "expected": [
+        {
+          "rule": "TAINT-COMMAND",
+          "line": 5,
+          "evidence": "source $_GET (line 3) -> sink system (line 5)"
+        }
+      ]
+    },
+    {
+      "name": "php: parameters, sanitizers and reassignment",
+      "language": "php",
+      "file": "page.php",
+      "code": "<?php\nfunction page($db) {\n    $id = $_POST['id'];\n    $db->prepare('SELECT * FROM t WHERE id = ?')->execute([$id]);\n    $db->query(\"SELECT * FROM t WHERE id = $id\");\n    $n = (int) $_GET['n'];\n    $db->query('SELECT ' . $n);\n    echo htmlspecialchars($id);\n    echo $_COOKIE['c'];\n    $id = 'safe';\n    $db->query('SELECT ' . $id);\n}\n",
+      "expected": [
+        {
+          "rule": "TAINT-SQL",
+          "line": 5,
+          "evidence": "source $_POST (line 3) -> sink $db->query (line 5)"
+        },
+        {
+          "rule": "TAINT-HTML",
+          "line": 9,
+          "evidence": "source $_COOKIE (line 9) -> sink echo (line 9)"
+        }
+      ]
+    },
+    {
+      "name": "php: top level and function scopes are separate",
+      "language": "php",
+      "file": "scopes.php",
+      "code": "<?php\n$data = file_get_contents('php://input');\nunserialize($data);\nfunction other() {\n    include $data;\n    foreach ($_REQUEST['files'] as $f) {\n        readfile($f);\n    }\n    eval($_GET['code']);\n    $out = `ls {$_GET['dir']}`;\n}\n",
+      "expected": [
+        {
+          "rule": "TAINT-DESERIALIZATION",
+          "line": 3,
+          "evidence": "source php://input (line 2) -> sink unserialize (line 3)"
+        },
+        {
+          "rule": "TAINT-PATH",
+          "line": 7,
+          "evidence": "source $_REQUEST (line 6) -> sink readfile (line 7)"
+        },
+        {
+          "rule": "TAINT-CODE",
+          "line": 9,
+          "evidence": "source $_GET (line 9) -> sink eval (line 9)"
+        },
+        {
+          "rule": "TAINT-COMMAND",
+          "line": 10,
+          "evidence": "source $_GET (line 10) -> sink backticks (line 10)"
+        }
+      ]
+    }
+  ]
+}

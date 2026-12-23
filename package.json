@@ -1,6 +1,6 @@
 {
   "name": "seculens",
-  "version": "1.9.2",
+  "version": "1.10.0",
   "description": "Turn SPDX and CycloneDX SBOMs into English or Japanese Word reports: OSV vulnerability matching, license policy checks, JS/TS static analysis and JSON results with evidence.",
   "type": "module",
   "license": "Apache-2.0",

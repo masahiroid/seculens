@@ -2,6 +2,7 @@ import ts from "typescript";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Finding } from "./types.js";
+import { dataflowFindings } from "./dataflow.js";
 export async function analyze(directory: string): Promise<Finding[]> {
   const root = path.resolve(directory);
   const findings: Finding[] = [];
@@ -180,6 +181,7 @@ export async function analyze(directory: string): Promise<Finding[]> {
       ts.forEachChild(n, walk);
     }
     walk(source);
+    findings.push(...dataflowFindings(source, relative));
     const diagnostics = (source as any).parseDiagnostics as ts.Diagnostic[];
     for (const d of diagnostics || [])
       findings.push({

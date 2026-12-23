@@ -181,7 +181,7 @@ export async function handleMcpRequest(request: any): Promise<any> {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "seculens", version: "1.9.2" },
+        serverInfo: { name: "seculens", version: "1.10.0" },
       },
     };
   }

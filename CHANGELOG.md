@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0
+
+- Add dataflow AST rules: user input (for example request parameters, command-line arguments or superglobals) assigned to local variables is followed in source order to dangerous calls within the same function or the file's top level. New rule IDs `JS-TAINT-CODE`, `-COMMAND`, `-SQL`, `-HTML`, `-PATH` are security review candidates whose evidence names the source and sink lines. Reassignment and known sanitizers clear the taint; parameters are not sources and nested functions are separate scopes. Existing rules are unchanged.
+- A shared fixture (`dataflow.json`) holds the dataflow cases and expected findings for all three implementations; each checks the cases for its own language.
+- The report schema is unchanged (1.4).
+
 ## 1.9.2
 
 - Fix: `--cool-off` no longer passes silently when a release date cannot be retrieved. The report adds a coverage limitation (translated in the Japanese Word report) whenever any npm, PyPI or Packagist component could not be checked. MCP `seculens_scan` does the same and now returns the report's `limitations`.

@@ -9,18 +9,18 @@ This is the Node.js/TypeScript implementation. The [Python](https://github.com/m
 3. Load an OSV snapshot or explicitly download candidates without a version filter.
 4. Match versions locally, preserving unknown coverage.
 5. Evaluate license expressions against an explicit customer policy, and rank vulnerabilities when the policy states a `context`.
-6. Optionally apply JS/TS AST review rules.
+6. Optionally apply JS/TS AST review rules, including intraprocedural taint tracking from user input sources to sinks (`src/dataflow.ts`).
 7. Save a versioned JSON result, evidence snapshots and a Word document.
 
 Input and DB hashes bind the report to exact evidence. Matching uses version semantics per ecosystem; it never substitutes string comparison. Advisory alias sets merge duplicates per component. Unsupported inputs remain unassessed. The tool does not execute analyzed source code.
 
 ## Cross-language contract
 
-All implementations share `schemas/report-1.4.schema.json`, whose report concepts are: components, dependency edges, checks, findings, database identity, coverage limitations. Use the same advisory fixtures and boundary cases to establish parity. CLI timestamps may differ, but findings should agree for identical inputs, policy and DB snapshots.
+All implementations share `schemas/report-1.4.schema.json`, whose report concepts are: components, dependency edges, checks, findings, database identity, coverage limitations. Use the same advisory fixtures and boundary cases to establish parity. CLI timestamps may differ, but findings should agree for identical inputs, policy and DB snapshots. Each implementation analyzes source in its own language; the shared `dataflow.json` fixture holds the dataflow cases and expected findings for all three, and each repository checks the cases for its language.
 
 ## Next releases
 
-- Dataflow-based AST rules with documented framework coverage.
+- Documented framework coverage for the dataflow rules (1.10.0 tracks sources and sinks within a function).
 - OS package and vendor advisories, and configurable DB providers.
 - Schema-aware SPDX 3 and XML adapters.
 

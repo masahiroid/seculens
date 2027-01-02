@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.11.0
 
 - Add offline `prompt-scan` CLI, library API (`scanPromptText`, `scanPromptDirectory`) and `seculens_prompt_scan` MCP tool for invisible Unicode and hidden prompt-injection review candidates. JSON includes locations, risk, code points and scan coverage; decoded tag previews are opt-in for human CLI or library review only. Exit codes suit CI.
 - A shared fixture (`prompt-scan.json`) holds the text cases and expected findings for all three implementations.

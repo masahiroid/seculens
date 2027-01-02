@@ -14,6 +14,14 @@ export { cvss4Score } from "./cvss4.js";
 export { componentPriority, validateContext } from "./priority.js";
 export { fetchDatabase, validateDatabase } from "./database.js";
 export { analyze, checkLifecycleScripts } from "./analysis.js";
+export { scanPromptText, scanPromptDirectory } from "./prompt-injection.js";
+export type {
+  PromptFinding,
+  PromptRisk,
+  PromptScanOptions,
+  PromptScanResult,
+  PromptTextResult,
+} from "./prompt-injection.js";
 export {
   checkLockfileIntegrity,
   assessPackageCoolOff,
@@ -46,7 +54,7 @@ export type {
 } from "./diff.js";
 export { writeWordReport } from "./word.js";
 export { MCP_TOOLS, handleMcpRequest, runMcpServer } from "./mcp.js";
-export const VERSION = "1.10.0";
+export const VERSION = "1.11.0";
 export const sha256 = (text: string) =>
   createHash("sha256").update(text).digest("hex");
 export function scanSbom(

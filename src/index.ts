@@ -14,6 +14,14 @@ export { cvss4Score } from "./cvss4.js";
 export { componentPriority, validateContext } from "./priority.js";
 export { fetchDatabase, validateDatabase } from "./database.js";
 export { analyze, checkLifecycleScripts } from "./analysis.js";
+export { scanPromptText, scanPromptDirectory } from "./prompt-injection.js";
+export type {
+  PromptFinding,
+  PromptRisk,
+  PromptScanOptions,
+  PromptScanResult,
+  PromptTextResult,
+} from "./prompt-injection.js";
 export {
   checkLockfileIntegrity,
   assessPackageCoolOff,

@@ -16,6 +16,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import {
   scanSbom,
+  scanPromptDirectory,
   validateDocument,
   parseSbom,
   fetchDatabase,
@@ -111,6 +112,29 @@ cli
       );
     } else process.stdout.write(text);
     if (opts.failOnNew && failingNew(diff).length) process.exitCode = 1;
+  });
+cli
+  .command("prompt-scan")
+  .description(
+    "Inspect a local checkout for invisible Unicode and hidden prompt-injection candidates (offline)",
+  )
+  .argument("<directory>")
+  .option("--fail-on-findings", "Exit 1 for high/medium risk candidates")
+  .option(
+    "--show-decoded-tags",
+    "Include untrusted decoded ASCII tag previews for human review only",
+  )
+  .action(async (directory, opts) => {
+    const result = await scanPromptDirectory(directory, {
+      showDecodedTags: opts.showDecodedTags,
+    });
+    process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+    if (!result.complete) process.exitCode = 2;
+    else if (
+      opts.failOnFindings &&
+      result.findings.some((f) => f.risk !== "low")
+    )
+      process.exitCode = 1;
   });
 cli
   .command("mcp")

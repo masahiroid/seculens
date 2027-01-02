@@ -36,6 +36,10 @@ Lockfile integrity (`package-lock.json`, `composer.lock`) runs on every scan wit
 
 `--waivers` reads a file that follows `schemas/waivers-1.0.schema.json`. Waivers are applied after every other check, by a pure function evaluated on the report date (UTC), so the shared `waivers.json` fixture tests matching, expiry and the `WAIVER-EXPIRED` and `WAIVER-UNMATCHED` findings offline in all three implementations. A waived finding keeps its status; only exit codes ignore it.
 
+## Prompt scan
+
+`seculens prompt-scan` is independent of SBOM reports and their schema. `scanPromptText` is a pure function over one text; `scanPromptDirectory` walks a local checkout without following symbolic links and records what it could not inspect in `incomplete`. It makes no network or model calls. Comment text is never returned, and decoded tag previews are available only from the CLI and library, never through MCP, so that hidden instructions are not passed on to an AI client.
+
 ## Baseline diffs
 
 `seculens diff` reads two reports that pass report schema validation and compares their findings with a pure function, so the shared `diff.json` fixture checks pairing, change detection and waiver carry-over offline in all three implementations. Carried waivers are evaluated on the current report's date (UTC); the diff itself has no timestamp, so the same two reports always produce the same output. The output follows `schemas/diff-1.1.schema.json`.

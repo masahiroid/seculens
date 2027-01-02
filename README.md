@@ -28,6 +28,29 @@ npx seculens scan node_modules/seculens/examples/cyclonedx.json \
 
 This writes `reports/sample/report.docx` (the Japanese Word report) and `reports/sample/report.json` (the findings and evidence), plus copies of the input `sbom.json` and `database.json`. It runs offline because `--db` points at the bundled sample data. For your own SBOM, replace `--db …` with `--fetch-osv` to download current OSV advisories: this needs network access and sends package names and ecosystems to `api.osv.dev`. Leave out `--lang ja` for an English report.
 
+## AI security: invisible characters and hidden prompts
+
+Scan a local Git checkout without an SBOM, AI service, or external API:
+
+```sh
+npx seculens prompt-scan . --fail-on-findings
+```
+
+The JSON report includes rule IDs, one-based line and UTF-16 column positions, risk levels and Unicode code points. It detects Unicode tag sequences, zero-width and bidirectional controls, repeated or misplaced variation selectors, and instruction-like HTML comments (English/Japanese heuristics). It deliberately does not echo comment bodies. Use `--show-decoded-tags` only for human review to reveal bounded ASCII tag previews; treat all paths and previews as untrusted data.
+
+For CI, exit 0 means the scan completed (and no high/medium candidates if the flag is supplied), 1 means high/medium candidates with `--fail-on-findings`, and 2 means incomplete coverage or an error. Joiners in emoji and in scripts that require them (such as Persian or Hindi) are not reported; other legitimate typography can produce low-risk findings, and honest comments addressed to an AI agent can produce medium-risk ones. The CLI skips common dependency/build directories (listed in `skipped.excludedPaths`), symbolic links and NUL-containing probable binary files; NUL bytes in probable text, oversized (>1 MiB) or unsupported-encoding files are reported as incomplete. It scans local UTF-8 files, including Markdown, agent instruction files, source code and dotfiles. It does not fetch GitHub issues or pull request comments or prove exploitability. Keep scan limits and false positives in mind.
+
+For example, in a GitHub Actions job after checkout and dependency installation (when using this repository):
+
+```yaml
+- run: npm run build
+- run: node dist/cli.js prompt-scan . --fail-on-findings
+```
+
+For other repositories, use the installed SecuLens CLI once this feature is released.
+
+Library API: `scanPromptText(text, file?)`, `scanPromptDirectory(directory)`. MCP: `seculens_prompt_scan` with `{"directory":"."}` (metadata only; no decoded instructions). The existing SBOM report schema is unchanged.
+
 ## Other implementations and guides
 
 - **Python:** `python -m pip install seculens` from [PyPI](https://pypi.org/project/seculens/). See the [Python README](https://github.com/masahiroid/seculens-python#readme).

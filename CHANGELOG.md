@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add offline `prompt-scan` CLI, library API and `seculens_prompt_scan` MCP tool for invisible Unicode and hidden prompt-injection review candidates. JSON includes locations, risk, code points and scan coverage; decoded tag previews are opt-in for human CLI review only. Supports CI exit codes without changing the SBOM report schema.
+
 ## 1.10.0
 
 - Add dataflow AST rules: user input (for example request parameters, command-line arguments or superglobals) assigned to local variables is followed in source order to dangerous calls within the same function or the file's top level. New rule IDs `JS-TAINT-CODE`, `-COMMAND`, `-SQL`, `-HTML`, `-PATH` are security review candidates whose evidence names the source and sink lines. Reassignment and known sanitizers clear the taint; parameters are not sources and nested functions are separate scopes. Existing rules are unchanged.

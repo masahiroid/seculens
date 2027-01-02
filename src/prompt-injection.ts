@@ -59,14 +59,16 @@ const LONG_RUN = 4;
 // Character classes are explicit ranges, not \p{...}: the Python and PHP implementations use the
 // same ranges, so findings do not depend on each runtime's Unicode version.
 // ZWJ/ZWNJ are required spelling in these scripts (Arabic, Syriac, Indic, Khmer, Mongolian) and join emoji.
+// (?![^]) instead of $: on Node.js 26.15 (V8 14.6), /[class with astral characters]$/u can fail to match at the
+// end of a string. Both mean end of input.
 const JOINING_LETTER =
-  /[\u0600-\u077F\u0870-\u08FF\u0900-\u0DFF\u1780-\u18AF\uFB50-\uFDFF\uFE70-\uFEFE]$/u;
+  /[\u0600-\u077F\u0870-\u08FF\u0900-\u0DFF\u1780-\u18AF\uFB50-\uFDFF\uFE70-\uFEFE](?![^])/u;
 const EMOJI =
   "\\u00A9\\u00AE\\u203C\\u2049\\u2122\\u2139\\u2190-\\u2BFF\\u3030\\u303D\\u3297\\u3299\\u{1F000}-\\u{1FAFF}";
-const EMOJI_BEFORE = new RegExp(`[${EMOJI}\\uFE0F]$`, "u");
+const EMOJI_BEFORE = new RegExp(`[${EMOJI}\\uFE0F](?![^])`, "u");
 const EMOJI_AFTER = new RegExp(`^[${EMOJI}]`, "u");
 const HAN =
-  /[\u2E80-\u2FDF\u3005\u3007\u3021-\u3029\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u{20000}-\u{3FFFF}]$/u;
+  /[\u2E80-\u2FDF\u3005\u3007\u3021-\u3029\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u{20000}-\u{3FFFF}](?![^])/u;
 const IGNORABLE =
   "\\u00AD\\u034F\\u061C\\u115F\\u1160\\u17B4\\u17B5\\u180B-\\u180F\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\u3164\\uFE00-\\uFE0F\\uFEFF\\uFFA0\\uFFF0-\\uFFF8\\u{1BCA0}-\\u{1BCA3}\\u{1D173}-\\u{1D17A}\\u{E0000}-\\u{E0FFF}";
 const IGNORABLES = new RegExp(`[${IGNORABLE}]`, "gu");

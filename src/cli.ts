@@ -48,7 +48,7 @@ const NOTES_LIMITATION =
 const cli = new Command()
   .name("seculens")
   .description("SBOM assessment and evidence-based customer reports")
-  .version("1.11.0");
+  .version("1.11.1");
 cli
   .command("validate")
   .description("Validate SBOM or report JSON offline against bundled schemas")

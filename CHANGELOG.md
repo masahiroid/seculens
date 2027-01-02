@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix: on Node.js 26.15, `prompt-scan` reported ordinary emoji joiners (`AI-ZERO-WIDTH`) and ideographic variation sequences (`AI-VARIATION-SELECTORS`), so `--fail-on-findings` could fail a clean checkout. A regular-expression problem in that runtime is now avoided; results are the same on Node.js 22, 24 and 26. The Python and PHP implementations are not affected.
+- CI also runs on Node.js 26, and releases are built with it. The minimum supported version is unchanged (22.12).
+
 ## 1.11.0
 
 - Add offline `prompt-scan` CLI, library API (`scanPromptText`, `scanPromptDirectory`) and `seculens_prompt_scan` MCP tool for invisible Unicode and hidden prompt-injection review candidates. JSON includes locations, risk, code points and scan coverage; decoded tag previews are opt-in for human CLI or library review only. Exit codes suit CI.

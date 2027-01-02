@@ -38,7 +38,7 @@ Lockfile integrity (`package-lock.json`, `composer.lock`) runs on every scan wit
 
 ## Prompt scan
 
-`seculens prompt-scan` is independent of SBOM reports and their schema. `scanPromptText` is a pure function over one text; `scanPromptDirectory` walks a local checkout without following symbolic links and records what it could not inspect in `incomplete`. It makes no network or model calls. Comment text is never returned, and decoded tag previews are available only from the CLI and library, never through MCP, so that hidden instructions are not passed on to an AI client.
+`seculens prompt-scan` is independent of SBOM reports and their schema. The text scan is a pure function, and the shared `prompt-scan.json` fixture checks its rules, risks and positions in all three implementations. Character classes are explicit code point ranges, so findings do not depend on a runtime's Unicode version, and columns count UTF-16 code units everywhere. The directory scan does not follow symbolic links and records what it could not inspect in `incomplete`. It makes no network or model calls. Comment text is never returned, and decoded tag previews are available only from the CLI and library, never through MCP, so that hidden instructions are not passed on to an AI client.
 
 ## Baseline diffs
 

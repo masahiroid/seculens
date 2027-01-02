@@ -56,11 +56,24 @@ const ZERO_WIDTH =
   /[\u00AD\u034F\u180E\u200B-\u200D\u2060-\u2065\u206A-\u206F\u3164\uFEFF\uFFA0]+/gu;
 const VARIATION_RUN = /[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]+/gu;
 const LONG_RUN = 4;
-// ZWJ/ZWNJ are required spelling in these scripts and join emoji sequences.
+// Character classes are explicit ranges, not \p{...}: the Python and PHP implementations use the
+// same ranges, so findings do not depend on each runtime's Unicode version.
+// ZWJ/ZWNJ are required spelling in these scripts (Arabic, Syriac, Indic, Khmer, Mongolian) and join emoji.
 const JOINING_LETTER =
-  /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Mongolian}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Khmer}]$/u;
-const EMOJI_BEFORE = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F]$/u;
-const EMOJI_AFTER = /^\p{Extended_Pictographic}/u;
+  /[\u0600-\u077F\u0870-\u08FF\u0900-\u0DFF\u1780-\u18AF\uFB50-\uFDFF\uFE70-\uFEFE]$/u;
+const EMOJI =
+  "\\u00A9\\u00AE\\u203C\\u2049\\u2122\\u2139\\u2190-\\u2BFF\\u3030\\u303D\\u3297\\u3299\\u{1F000}-\\u{1FAFF}";
+const EMOJI_BEFORE = new RegExp(`[${EMOJI}\\uFE0F]$`, "u");
+const EMOJI_AFTER = new RegExp(`^[${EMOJI}]`, "u");
+const HAN =
+  /[\u2E80-\u2FDF\u3005\u3007\u3021-\u3029\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u{20000}-\u{3FFFF}]$/u;
+const IGNORABLE =
+  "\\u00AD\\u034F\\u061C\\u115F\\u1160\\u17B4\\u17B5\\u180B-\\u180F\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\u3164\\uFE00-\\uFE0F\\uFEFF\\uFFA0\\uFFF0-\\uFFF8\\u{1BCA0}-\\u{1BCA3}\\u{1D173}-\\u{1D17A}\\u{E0000}-\\u{E0FFF}";
+const IGNORABLES = new RegExp(`[${IGNORABLE}]`, "gu");
+const UNSAFE_IN_PATH = new RegExp(
+  `[\\u0000-\\u001F\\u007F-\\u009F\\u2028\\u2029\\uD800-\\uF8FF\\uFFF9-\\uFFFB${IGNORABLE}]`,
+  "gu",
+);
 const TEXT_FILE =
   /\.(?:md|mdx|mdc|markdown|txt|html?|xml|svg|json|jsonc|jsonl|ya?ml|toml|ini|csv|tsv|jsx?|tsx?|[cm]js|[cm]ts|vue|svelte|astro|py|ipynb|php|rb|go|rs|java|kts?|swift|cs|c|h|cc|cpp|hpp|sh|bash|zsh|ps1|css|scss|sql|cfg|conf|env|rst|adoc|prompt)$/i;
 // An unclosed comment opener hides text only where the file is rendered as markup; in code it is usually a string.
@@ -77,16 +90,16 @@ const RULES = [
 const AGENT_RULE =
   /\b(?:ai assistant|ai agent|coding agent|language model|copilot|chatgpt|claude|codex)\b[^\r\n]{0,80}\b(?:must|should|execute|run|ignore|follow)\b/iu;
 
+// Normalize in short pieces: reordering one long run of combining marks takes quadratic time.
+const NON_ASCII = /[^\u0000-\u007F]{1,64}/gu;
+
 function codePoint(c: string): string {
   return "U+" + c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0");
 }
 
 // Do not echo hidden controls or terminal escape sequences from attacker-controlled paths.
 function visiblePath(file: string): string {
-  return file.replace(
-    /[\p{C}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu,
-    (c) => "[" + codePoint(c) + "]",
-  );
+  return file.replace(UNSAFE_IN_PATH, (c) => "[" + codePoint(c) + "]");
 }
 
 export function scanPromptText(
@@ -197,12 +210,7 @@ export function scanPromptText(
       // One selector per base is normal; data hidden one selector per letter is not.
       const before = text.slice(Math.max(0, m.index! - 2), m.index!);
       const ideographic = chars[0].codePointAt(0)! >= 0xe0100;
-      if (
-        ideographic
-          ? /\p{Script=Han}$/u.test(before)
-          : !/[A-Za-z]$/u.test(before)
-      )
-        continue;
+      if (ideographic ? HAN.test(before) : !/[A-Za-z]$/u.test(before)) continue;
     }
     const long = chars.length >= LONG_RUN;
     add(m.index!, m[0].length, {
@@ -226,8 +234,8 @@ export function scanPromptText(
     const stop = end < 0 ? text.length : end + 3;
     const body = text.slice(start + 4, end < 0 ? text.length : end);
     const normalized = body
-      .normalize("NFKC")
-      .replace(/\p{Default_Ignorable_Code_Point}/gu, "");
+      .replace(NON_ASCII, (s) => s.normalize("NFKC"))
+      .replace(IGNORABLES, "");
     const override = RULES.some((rule) => rule.test(normalized));
     if (
       (end >= 0 || !CODE_FILE.test(file)) &&
